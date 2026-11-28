@@ -18,6 +18,7 @@ void fragment() {
 	float n = hash(SCREEN_UV * vec2(1280.0, 720.0) + vec2(TIME * 31.0, TIME * 17.0));
 	l += (n - 0.5) * grain_amount;
 	float d = distance(SCREEN_UV, vec2(0.5));
-	float v = smoothstep(vignette_radius, vignette_radius * 0.35, d);
+	float v = smoothstep(vignette_radius, vignette_radius * 0.2, d);
+	v *= v * (3.0 - 2.0 * v) * 0.5 + 0.5;
 	COLOR = vec4(tint * clamp(l, 0.0, 1.0) * v, 1.0);
 }

@@ -5,6 +5,10 @@ A horror game. Theme: **Bloody Nights**.
 ## Status
 Brainstorming phase. Engine and scope are not decided yet.
 
+## Direction
+- **Gameplay:** TOEM-style photo loop turned into horror. A camera reveals what you can't see, photos become evidence, and evidence unlocks the next area. See [ideas/gameplay-direction.md](ideas/gameplay-direction.md).
+- **Art:** Persona 3 + Silent Hill, 2D made to look 3D. See [ideas/art-direction.md](ideas/art-direction.md).
+
 ## Workflow
 - Never push straight to `main`. Work on a branch and open a pull request.
 - Brainstorm output goes in `ideas/` as markdown, one file per person.

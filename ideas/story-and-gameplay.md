@@ -6,15 +6,25 @@ Status: **draft**. Items marked **[Proposed]** are suggestions, not decisions. C
 You are a freelance documentation photographer hired to photograph the Sultan Abdul Samad Building one evening for a heritage archive. The building has a hidden hour at **10:13 PM**, a repeating event from its past. Once you start photographing, you get pulled into it.
 
 ## Folklore source
-Local legend says workers were buried alive in the foundations during construction (1894 to 1897). The written record says a time capsule (Straits coins and a piece of Selangor tin) was placed under the foundation stone, with no human remains. Source text supplied by the repo owner; verify against real sources before shipping and keep the game clearly fictional.
+Four local urban legends about the building, supplied by the repo owner. They are word-of-mouth rumours, not verified history. Check real sources before shipping and keep the game clearly fictional.
 
-**How the game uses it:** the gap between the *legend* and the *record* is the mystery. The official archive says "time capsule". The photographs say otherwise.
+| # | Legend | What the record says | How the game uses it |
+|---|---|---|---|
+| 1 | **Foundation sacrifice.** Workers buried alive under the foundation (1894 to 1897), a "tumbal" superstition. | A time capsule (Straits coins, Selangor tin, a copy of the Selangor Journal) was sealed under the cornerstone. | The central mystery: the official record says capsule, the photographs say otherwise. Stage 3 and the Stage 6 finale. |
+| 2 | **Phantom official.** A former Prime Minister's spirit, cold spots on the long arched verandas, footsteps in empty corridors, a shadowy figure pacing at night. | Unverified. | The first anomalies in Stage 2: footsteps, cold spots, a pacing figure. The figure becomes a fictional official. See the note below. |
+| 3 | **Underground tunnel.** A 1980s tunnel linking the building to a nearby courtroom, used to move accused people out of public sight. Murmurs in basements, holding areas and closed courtroom wings. | Built when the building housed the superior courts. | The Stage 5 level: a basement and tunnel that only exist in the changed building. |
+| 4 | **Blood-coloured bricks and colonial echoes.** The red-and-white facade is nicknamed "darah yang dibalut" (blood wrapped in white plaster). The clock tower stopped once, in a 1941 air raid. Heavy boots are heard at the tower base after midnight. | The clock stopping in 1941 is a claim from the supplied text, not checked. | The colour identity (red under white) and the Stage 4 clock tower. The 10:13 stop echoes the 1941 stop. |
+
+**Note on the "former Prime Minister" legend.** Do not use a real politician as a ghost. Use an invented senior official, unnamed or with a made-up name, so the game does not make claims about a real person.
 
 ## Backstory **[Proposed]**
 - During construction, a worker was sealed into the foundation. The official record replaced him with a time capsule.
 - Decades later, a night-shift worker in the clock tower was caught in an incident at 10:13 PM and also left out of the records.
 - The building **replays that moment** every night and pulls in a new witness each loop. Its foundation holds the first victim, and the clock tower holds the latest.
 - Old photographs keep showing a figure where nobody should be. That figure is the trapped worker.
+- A fictional senior official also walks the verandas at night. He was a judge or minister who signed off on the foundation record and on what happened in the courts' holding cells **[Proposed]**. He is a witness, not a threat, and his cold spots mark where evidence is.
+- Under the building, the old courtroom tunnel keeps replaying the voices of the people moved through it.
+- The red brick under white plaster is the visual rule: the clean surface is the official record, and the red underneath is what it covers.
 - Twist: you are the next witness, so your own photo ends up in the archive.
 
 ## Core loop
@@ -39,22 +49,24 @@ Explore, photograph, collect evidence, unlock the next area.
 ## Stages
 
 ### Stage 1: Courtyard (normal, evening)
-Arrive at dusk. A caretaker briefs you: photograph the building before restoration. Tutorial for walking, interacting and photographing. The caretaker avoids looking at the clock tower. Clean Persona-style UI, warm light.
+Arrive at dusk. A caretaker briefs you: photograph the building before restoration. Tutorial for walking, interacting and photographing. The caretaker avoids looking at the clock tower and calls the bricks "blood wrapped in white" as a joke, then stops talking. White-plastered facade with a hint of red where the plaster has chipped. Clean Persona-style UI, warm light.
 
 ### Stage 2: Arched corridors and cafe (first anomaly)
-A sound comes from an empty corridor. Nothing is there. It repeats, and a door left open is now closed. First anomaly photo through the camcorder. Light fades, first floor-level fog.
+Footsteps come from an empty arched veranda. Nothing is there. It repeats, you walk into a **cold spot** (the screen tints cooler and the breath shows), and a door left open is now closed. Late in the stage a shadowy figure paces at the far end of the veranda and is gone when you look through the camera. First anomaly photo through the camcorder. Light fades, first floor-level fog.
 
 ### Stage 3: Exhibition halls (something is wrong)
 An old photo shows a figure where nobody should be. The real room is empty. **Core puzzle:** match the old photo's angle in the room, and the camcorder reveals the figure. The figure appears in photos across several years. Display text claims a time capsule sits under the foundation stone. A photo of the original construction crew has one man too many **[Proposed]**. Cooler palette, heavier grain, rust appears.
 
 ### Stage 4: Clock tower (the truth begins)
-Records all point to **10:13 PM**. As you reach the top, the clock stops and the hidden hour begins. The sky turns Dark Hour colour and blood red appears for the first time. A note here links the tower incident to the foundation: the same figure, the same hour **[Proposed]**.
+Records all point to **10:13 PM**. As you reach the top, the clock stops and the hidden hour begins. The sky turns Dark Hour colour and blood red appears for the first time. A note here links the tower incident to the foundation: the same figure, the same hour **[Proposed]**. A plaque says the clock stopped once before, in 1941 **[unverified]**, which makes 10:13 the second stop. Heavy rhythmic boots echo at the tower base before the hidden hour begins.
 
 ### Stage 5: The building changes (horror begins)
-Rooms are empty, doors locked, layouts wrong, sounds come from places you cannot reach. The exit is locked. Same rooms reused in an altered state, which keeps asset cost low. The figure appears and can only be seen through the camcorder. Stealth, hiding, flash. Full Silent Hill otherworld: fog, rust, grime overlay, red accent, radio static near the threat.
+Rooms are empty, doors locked, layouts wrong, sounds come from places you cannot reach. The exit is locked. Same rooms reused in an altered state, which keeps asset cost low. The figure appears and can only be seen through the camcorder. Stealth, hiding, flash. Full Silent Hill otherworld: fog, rust, grime overlay, red accent, radio static near the threat. The white plaster peels away and the red brick shows through.
+
+**Tunnel level [Proposed]:** the way out leads down into a basement of holding cells and a long tunnel to a closed courtroom wing. It exists only in the changed building. Camera-only murmurs play from the cells, and a verdict-style voice repeats. This is the hardest stealth section. It also leads to the foundation level in Stage 6.
 
 ### Stage 6: Break the cycle (finale)
-**[Proposed]** Reach the foundation level, a basement area that only exists in the changed building. Find the sealed place where the first worker was buried, and the time capsule that replaced him in the record. Photograph the scene exactly as the original construction photo shows it. Return to the clock tower and trigger the clock while the figure chases you, using the flash.
+**[Proposed]** Reach the foundation level through the tunnel, a deeper basement area that only exists in the changed building. Find the sealed place where the first worker was buried, and the time capsule that replaced him in the record. Photograph the scene exactly as the original construction photo shows it. Return to the clock tower and trigger the clock while the figure chases you, using the flash.
 
 **Ending:** the clock reaches 10:13 and everything returns to normal. You walk out and look back. The clock runs normally.
 **Final shot:** in one of the old photographs, you are standing inside it. Cut to black.
@@ -77,3 +89,5 @@ Persona 3 + Silent Hill, 2D faked as 3D, camcorder overlay for the camera view. 
 2. Keep the dread meter and battery limit, or cut them for jam scope?
 3. Single ending or true plus bad?
 4. Fictionalize the building name and layout? Recommended, especially since the folklore involves real deaths in a real place.
+5. Confirm the phantom official is a fictional character, not a real former Prime Minister.
+6. Verify the 1941 clock stop, the "darah yang dibalut" nickname and the tunnel details before using them as fact.

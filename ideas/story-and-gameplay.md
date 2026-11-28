@@ -37,7 +37,8 @@ Explore, photograph, collect evidence, unlock the next area.
 - **Battery** is the only cost of using the camcorder (decided, no photo limit). Batteries can be found in the building.
 - **Movement (decided):** walk and run when the camera is lowered, walk only when raised. Raising is hold or toggle, player's choice.
 - **Dark areas (decided):** some places are pitch black and only readable through the camcorder's night vision, like Outlast.
-- **No flash and no way to stop a threat (decided).** The player can only hide or run.
+- **Camera flash (restored) [Proposed]:** a photo flash that lights dark shots, costs extra battery and draws nearby threats. It does not stun anything.
+- **No flashlight and no way to stop a threat (decided).** The player can only hide or run.
 
 ## Evidence and case file
 - Evidence photos go into a case file (the Stampbook equivalent).

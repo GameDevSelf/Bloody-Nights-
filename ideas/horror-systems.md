@@ -13,7 +13,7 @@ Status: **decided** (owner chose to use all ten ideas). Built in phases so the g
 |---|---|---|
 | 1 | Hiding spots | Lockers, under desks, behind display cases. Hold to hide. The figure searches. A raised camera glows and gives you away. |
 | 2 | Noise | Running, opening doors and knocking objects make noise. The figure investigates it. Walking while raised is already quiet. |
-| 3 | Look-to-survive | The figure is visible only through the camcorder, but a raised camera near it raises its attention. |
+| 3 | Look-to-survive | Threats are visible only through the camcorder, but a raised camera near them raises their attention. Using the photo flash raises it more. |
 | 4 | Chases | Fallen shelves, doors to close behind you, tight corridors. Music shifts when it spots you. |
 | 5 | Found-footage notes | Recording specific scenes with the camcorder unlocks story notes in the case file. |
 | 6 | Fake-outs | Some anomalies are harmless. The player cannot tell which. |

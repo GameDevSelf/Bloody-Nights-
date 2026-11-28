@@ -41,7 +41,10 @@ Why a mode and not always-on: the contrast makes the camera feel dangerous to us
 ## Dark areas (night vision is required)
 Some places are **pitch black** in normal view. The player cannot see the room, the exits or any threat without raising the camcorder, so night vision works like Outlast.
 
-- **Normal view in a dark area:** nearly black. Only a very small radius around the player is faintly visible so the character is not lost. No flashlight.
+- **Two darkness levels (decided):**
+  - **Pitch black:** the player sees nothing without the camcorder. Used for the most dangerous areas.
+  - **Faintly dark:** the player can see a little (shapes, doorways, large objects) without the camera. The camcorder adds detail and reveals anomalies. Used for transition areas and early dark rooms.
+- **Normal view in a dark area:** pitch black shows only a very small radius around the player so the character is not lost. Faintly dark shows rough shapes. No flashlight in either.
 - **Camcorder view in a dark area:** the green night-vision circle shows the room, doors, items and anomalies.
 - **Lit areas:** readable without the camera. The camera is only needed for anomalies and evidence.
 - **Pressure this creates:** battery drains while the player navigates dark rooms, so dark areas are where the battery limit matters most.
@@ -98,9 +101,8 @@ Later: zoom, flash, dread meter, glitch effects, batteries as pickups.
 | Move while raised? | Yes, at walking speed |
 | Run when lowered? | Yes, walk and run |
 | Cost of using the camera? | Battery only (no photo limit) |
-| Dark areas? | Yes, pitch black, camcorder night vision required |
+| Dark areas? | Yes, camcorder night vision. Some places pitch black, some faintly dark (player sees a bit) |
 
 ## Open questions
 1. What is the default, hold or toggle?
-2. How dark is "pitch black": fully black, or a faint outline around the player?
-3. Should the dread meter still exist, or is battery plus the threat enough pressure?
+2. Which horror elements from the Outlast research (see the chat summary) go into the design? Dread meter is on hold until decided.

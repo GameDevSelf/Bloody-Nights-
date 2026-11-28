@@ -24,7 +24,6 @@ Why a mode and not always-on: the contrast makes the camera feel dangerous to us
 | Raise or lower camcorder | **Hold or toggle**, the player picks in settings (default **[Proposed]**: toggle) |
 | Take photo | Confirm button while raised |
 | Zoom | Shoulder buttons or mouse wheel **[Proposed]** |
-| Flash | Separate button, costs a charge **[Proposed]** |
 
 ## Movement
 - **Camera lowered:** the player can **walk and run**.
@@ -35,7 +34,7 @@ Why a mode and not always-on: the contrast makes the camera feel dangerous to us
 1. **Lowered:** normal view, no battery drain, anomalies invisible.
 2. **Raising:** short transition (about 0.3 s): scanline wipe and a click sound.
 3. **Raised:** camcorder view, battery drains, anomalies visible, dread can rise.
-4. **Photo:** short freeze frame, flash, saved to the case file if it contains evidence.
+4. **Photo:** short freeze frame with a visual flash effect (cosmetic only, it does not affect threats), saved to the case file if it contains evidence.
 5. **Out of battery:** forced back to Lowered. The camcorder stays dead until a battery is found. In a pitch-black area this leaves the player blind (see Dark areas).
 
 ## Dark areas (night vision is required)
@@ -56,7 +55,7 @@ Some places are **pitch black** in normal view. The player cannot see the room, 
 - **Dread** rises while the camera is up near an anomaly. It drops in lit safe spots. At maximum the screen distorts and the player returns to the last safe point.
 - **Zoom and focus** reveal small or distant details, used in the photo-matching puzzle (stage 3 and the finale).
 - **Timecode** counts toward 10:13 PM. This ties the HUD to the story.
-- **Flash** stuns the figure for a few seconds and costs a charge.
+- **No flash and no way to stop a threat.** The player can only hide or run. Photos never harm or stun anything.
 - **Cold spots and footsteps** (stage 2) are audible in normal view, but the source only shows in camcorder view.
 
 ## Interaction with other systems
@@ -92,7 +91,7 @@ Camcorder green stays close to the Persona 3 moon green from the references. Red
 3. One anomaly type that is visible only in camcorder view.
 3b. One pitch-black room that can only be navigated with the camcorder raised.
 4. Evidence photo saved to the case file.
-Later: zoom, flash, dread meter, glitch effects, batteries as pickups.
+Later: zoom, glitch effects, batteries as pickups.
 
 ## Decisions log
 | Question | Answer |
@@ -101,6 +100,7 @@ Later: zoom, flash, dread meter, glitch effects, batteries as pickups.
 | Move while raised? | Yes, at walking speed |
 | Run when lowered? | Yes, walk and run |
 | Cost of using the camera? | Battery only (no photo limit) |
+| Flash or way to stop threats? | None. The player can only hide or run |
 | Dark areas? | Yes, camcorder night vision. Some places pitch black, some faintly dark (player sees a bit) |
 
 ## Open questions

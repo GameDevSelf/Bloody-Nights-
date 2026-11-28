@@ -1,6 +1,6 @@
 # Story and Endings
 
-Status: **decided** by the owner: anonymous player, three endings, the third ending comes from missing evidence, and the bad ending is harsher than a loop reset. Everything marked **[Proposed]** is my draft of the details.
+Status: **decided** by the owner: anonymous player, three endings, the third ending comes from missing evidence, the bad ending is harsher than a loop reset, nine key items, retry from stage 6 after the bad ending, a "7 of 9" evidence count shown to the player, and unnamed victims with dates only. Everything marked **[Proposed]** is my draft of the details.
 
 ## Story spine
 The player is an **anonymous** freelance photographer. There is no family link and no personal backstory. The player is a stranger who walks into someone else's record, and the story is about the people who were left out of it.
@@ -13,7 +13,7 @@ The player is an **anonymous** freelance photographer. There is no family link a
 | **The night worker** (clock tower, 10:13 PM) **[Proposed]** | Nothing. No entry for that night | A man was caught in the tower when the clock stopped |
 | **You** | A freelancer hired to photograph the building | The next witness. The building keeps whoever it can use |
 
-Both victims are unnamed in the record, and the player can restore their names by collecting evidence. The player stays anonymous so the names the player finds are the only ones that matter.
+**Both victims stay unnamed (decided).** Nobody in the game is given a name, not the victims and not the player. Each victim is recorded only by a **date**: the foundation worker by the construction years (1894 to 1897), and the night worker by the date of the 10:13 PM incident **[Proposed: the team picks a fictional year]**. The true ending restores them to the record by date and entry, with no name.
 
 ## Reveal path **[Proposed]**
 1. **Stage 1:** the caretaker avoids the clock tower and jokes about "blood wrapped in white", then goes quiet.
@@ -49,7 +49,7 @@ Two checks at the finale: **was the player caught**, and **is the key evidence c
 **Condition:** all nine key items, reach the clock tower alive, recreate the original photo at the foundation, trigger the clock.
 
 - The clock reaches 10:13 PM and the building returns to normal. The white plaster closes over the red brick.
-- The foundation worker and the night worker now have names in the archive, entered from the player's evidence.
+- The foundation worker and the night worker are now in the archive as two entries with a date each and a blank name line. They are recorded, but still unnamed.
 - The player walks out and looks back. The clock runs.
 - **Final shot:** in the old photographs the figures are gone. The player is standing in one, but as the photographer behind the camera, with a shadow in the frame. They are part of the record, not a victim of it. Cut to black.
 
@@ -66,7 +66,10 @@ The owner wanted something harsher than a loop reset. The building does not rest
 
 This ending has two harsh parts: the player is buried alive, and the game says the loop continues with a new victim. It also matches the foundation legend directly.
 
-**Save rule [Proposed]:** after ending 2 the game returns to the title screen and the last checkpoint is wiped, so the run is truly lost. Keep an option to load the stage 6 checkpoint for players who want to retry. Without that option a lost finale costs the player the whole game, which may be too harsh.
+**Save rule (decided):** after ending 2 the player can **retry from stage 6**. The game keeps the evidence collected so far and returns the player to the start of the foundation level.
+- The ending 2 cutscene still plays first, so the loss has weight.
+- The player can also load any earlier save from the title screen.
+- **Tuning note [Proposed]:** retrying keeps the evidence count, so a player can fix a missing item only by going back to earlier stages. This makes the choice between retrying the finale and rebuilding the evidence part of the tension.
 
 ## Ending 3: The Official Record (missing evidence)
 **Condition:** reach the clock tower alive with any key item missing.
@@ -79,7 +82,7 @@ Without all nine items, the original photo cannot be recreated and the cycle can
 - **Credits:** over the published photographs, the figures appear one by one, slowly. The Official stands in the last one and looks at the camera.
 - **Final shot:** nothing is solved, and the player knows it. Cut to black.
 
-**Feedback for the player:** show the missing evidence count on the exit screen ("7 of 9") so they know a better ending exists. This makes the hidden-by-evidence design fair.
+**Feedback for the player (decided):** the case file shows the evidence count (for example "7 of 9") at all times, and the exit screen shows it again, so the player knows a better ending exists. This keeps the evidence-based design fair. The count shows how many items are found but not which are missing **[Proposed]**, so the player still has to search.
 
 ## Cost
 | Item | Effort |
@@ -91,8 +94,19 @@ Without all nine items, the original photo cannot be recreated and the cycle can
 
 All three share the same stages. The difference is the final scene and the flags, so the cost is mostly writing and three short scenes.
 
+## Decisions log
+| Question | Answer |
+|---|---|
+| Player identity | Anonymous |
+| Number of endings | Three |
+| What triggers ending 3 | Missing evidence |
+| Bad ending | Harsher than a loop reset (Sealed) |
+| Number of key items | Nine |
+| After ending 2 | Retry from stage 6 |
+| Evidence count visible before the finale | Yes, "7 of 9" in the case file and on the exit screen |
+| Victim names | Unnamed, dates only |
+
 ## Open questions
-1. Is nine key items the right number? Fewer is easier, more makes ending 1 harder to earn.
-2. Should the player be able to retry the finale after ending 2 (see save rule), or is a wipe intended?
-3. Does the player get a hint that evidence is missing before the finale, such as a case file that shows "7 of 9"?
-4. Names: should the two victims get invented names, or stay unnamed with only dates?
+1. What fictional year is the night worker incident? The foundation worker uses the real construction years (1894 to 1897), but the night worker should be a made-up date.
+2. Does the case file show which items are missing, or only the count? Current draft: count only.
+3. Does the retry from stage 6 also keep the player's battery and hiding progress, or reset those?

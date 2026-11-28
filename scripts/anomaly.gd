@@ -58,6 +58,7 @@ func capture() -> bool:
 		return false
 	captured = true
 	if evidence_id != "" and not harmless and Evidence.collect(evidence_id):
+		CameraState.impact.emit(0.35)
 		CameraState.note.emit("EVIDENCE: %s\n%s" % [Evidence.NAMES[evidence_id], note])
 	elif note != "":
 		CameraState.note.emit(note)

@@ -23,6 +23,7 @@ func take_photo() -> bool:
 	var hit := false
 	if idx >= 0:
 		hit = (anomalies[idx] as Node).capture()
+	CameraState.impact.emit(0.3 if hit else 0.12)
 	if idx < 0:
 		CameraState.note.emit("NOTHING IN FRAME")
 	CameraState.photo_taken.emit(hit)

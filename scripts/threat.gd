@@ -13,6 +13,9 @@ var sight := 0.0
 var hear_mult := 1.0
 var brain := ThreatBrain.new()
 var _start := Vector2.ZERO
+var _was_chasing := false
+## A thump when a threat close by spots you. Farther ones do not rattle the camera.
+const SPOT_SHAKE_RANGE := 260.0
 
 
 func _ready() -> void:
@@ -45,6 +48,7 @@ func _on_noise(origin: Vector2, radius: float) -> void:
 func reset() -> void:
 	global_position = _start
 	velocity = Vector2.ZERO
+	_was_chasing = false
 	brain.reset()
 
 
@@ -60,6 +64,10 @@ func _physics_process(delta: float) -> void:
 	if brain.update(delta, global_position, player.global_position, hidden):
 		caught.emit()
 		return
+	var chasing := is_chasing()
+	if chasing and not _was_chasing and global_position.distance_to(player.global_position) <= SPOT_SHAKE_RANGE:
+		CameraState.impact.emit(0.45)
+	_was_chasing = chasing
 	var to_target := brain.target - global_position
 	var spd := brain.speed() * speed_mult
 	if spd > 0.0 and to_target.length() > ThreatBrain.ARRIVE_RANGE:

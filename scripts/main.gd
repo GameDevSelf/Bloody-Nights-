@@ -29,6 +29,9 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_accept"):
 		_on_accept()
+	elif event is InputEventKey and event.pressed and event.keycode == KEY_F4:
+		CameraState.reduce_shake = not CameraState.reduce_shake
+		CameraState.note.emit("SCREEN SHAKE: %s" % ("OFF" if CameraState.reduce_shake else "ON"))
 	elif OS.is_debug_build() and mode == Mode.PLAYING and event is InputEventKey and event.pressed:
 		if event.keycode == KEY_F2:
 			_next_stage()
@@ -117,9 +120,11 @@ func _on_caught() -> void:
 	if mode != Mode.PLAYING:
 		return
 	if StageData.get_stage(stage_number).finale:
+		CameraState.impact.emit(1.0)
 		show_ending(EndingRules.Ending.SEALED)
 		return
 	# Before the finale being caught is only a checkpoint.
+	CameraState.impact.emit(0.9)
 	player.global_position = _checkpoint
 	player.set_hidden(false)
 	stage.reset_threats()

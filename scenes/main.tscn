@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/player.gd" id="3"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/photographer.gd" id="8"]
 [ext_resource type="Script" path="res://scripts/case_file.gd" id="12"]
 [ext_resource type="Script" path="res://scripts/screens.gd" id="13"]
+[ext_resource type="Script" path="res://scripts/camera_shake.gd" id="14"]
 
 [sub_resource type="ShaderMaterial" id="Mat_nv"]
 shader = ExtResource("7")
@@ -21,6 +22,7 @@ script = ExtResource("1")
 script = ExtResource("3")
 
 [node name="Camera2D" type="Camera2D" parent="Player"]
+script = ExtResource("14")
 zoom = Vector2(1.6, 1.6)
 
 [node name="Photographer" type="Node" parent="Player"]

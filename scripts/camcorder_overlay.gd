@@ -11,6 +11,8 @@ extends CanvasLayer
 
 var _msg_tween: Tween
 
+const LOW_BATTERY := 15.0
+
 var _timecode := 0.0
 var _mat: ShaderMaterial
 
@@ -31,6 +33,8 @@ func _process(delta: float) -> void:
 	if not CameraState.raised:
 		return
 	_timecode += delta
+	# Low battery: the picture flickers.
+	_filter.modulate.a = 1.0 if CameraState.battery >= LOW_BATTERY else 0.7 + 0.3 * absf(sin(_timecode * 23.0))
 	var m := int(_timecode / 60.0)
 	var s := int(_timecode) % 60
 	var f := int((_timecode - floorf(_timecode)) * 100.0)
@@ -62,6 +66,10 @@ func _on_photo_taken(_hit: bool) -> void:
 func _on_note(text: String) -> void:
 	_message.text = text
 	_message.modulate.a = 1.0
+	# A small eased pop so a new message reads as an event.
+	_message.pivot_offset = _message.size / 2.0
+	_message.scale = Vector2(1.08, 1.08)
+	create_tween().tween_property(_message, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	if _msg_tween:
 		_msg_tween.kill()
 	_msg_tween = create_tween()

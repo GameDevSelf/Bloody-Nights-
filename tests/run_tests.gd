@@ -182,6 +182,14 @@ func _init() -> void:
 	_check("stage 3 puzzle has three frames", StageData.get_stage(3).anomalies.filter(func(a): return a.kind == "frame").size() == 3)
 	_check("stage 6 gate needs the other eight items", StageData.get_stage(6).anomalies.any(func(a): return a.id == "original_photo" and a.req == 8))
 
+	print("Screen shake")
+	_check("trauma adds and clamps at 1", Trauma.add(0.8, 0.5) == 1.0 and is_equal_approx(Trauma.add(0.2, 0.3), 0.5))
+	_check("trauma decays to zero and not below", Trauma.step(0.01, 1.0) == 0.0)
+	_check("strength is quadratic", is_equal_approx(Trauma.strength(0.5), 0.25))
+	_check("no trauma, no offset", Trauma.offset(0.0, 3.0) == Vector2.ZERO)
+	_check("offset stays inside the max", absf(Trauma.offset(1.0, 5.3).x) <= Trauma.MAX_OFFSET.x and absf(Trauma.offset(1.0, 5.3).y) <= Trauma.MAX_OFFSET.y)
+	_check("small hits move less than big ones", Trauma.strength(0.2) < Trauma.strength(0.9) * 0.1)
+
 	cs.free()
 	ev.free()
 	print("\n%d checks, %d failed" % [_checks, _failures])

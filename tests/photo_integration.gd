@@ -177,5 +177,28 @@ func _ready() -> void:
 	await _frames(3)
 	_check("missing evidence gives The Official Record", main.ending_id == EndingRules.Ending.OFFICIAL_RECORD)
 
+	print("Game feel")
+	var cam = main.get_node("Player/Camera2D")
+	CameraState.reduce_shake = false
+	cam.trauma = 0.0
+	CameraState.impact.emit(0.6)
+	_check("impact adds trauma to the camera", is_equal_approx(cam.trauma, 0.6))
+	await _frames(3)
+	_check("trauma decays", cam.trauma < 0.6)
+	CameraState.reduce_shake = true
+	cam.trauma = 0.0
+	CameraState.impact.emit(0.6)
+	_check("reduce shake ignores impacts", cam.trauma == 0.0)
+	CameraState.reduce_shake = false
+	main.load_stage(2)
+	await _frames(2)
+	cam.trauma = 0.0
+	var caught_threat = main.stage.threats[0]
+	player.global_position = Vector2(300, 400)
+	caught_threat.global_position = Vector2(305, 400)
+	caught_threat.brain.state = ThreatBrain.State.CHASE
+	await _frames(2)
+	_check("being caught kicks the camera hard", cam.trauma > 0.5)
+
 	print("\n%s" % ("all passed" if _failures == 0 else "%d failed" % _failures))
 	get_tree().quit(1 if _failures > 0 else 0)

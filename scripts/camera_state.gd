@@ -4,6 +4,8 @@ extends Node
 
 signal raised_changed(raised: bool)
 signal battery_changed(value: float)
+## hit is true when the photo captured a new anomaly.
+signal photo_taken(hit: bool)
 
 const BATTERY_MAX := 100.0
 ## Battery lost per second while the camcorder is raised. Tune in playtests.

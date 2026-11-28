@@ -59,6 +59,16 @@ func _init() -> void:
 	_check("run when lowered", Movement.speed(true, false) == Movement.RUN_SPEED)
 	_check("no run while raised", Movement.speed(true, true) == Movement.WALK_SPEED)
 
+	print("Photo rules")
+	var origin := Vector2(100, 100)
+	_check("in frame inside radius", PhotoRules.in_frame(Vector2(150, 100), origin))
+	_check("out of frame beyond radius", not PhotoRules.in_frame(Vector2(100 + PhotoRules.FRAME_RADIUS + 1.0, 100), origin))
+	_check("edge counts as in frame", PhotoRules.in_frame(Vector2(100 + PhotoRules.FRAME_RADIUS, 100), origin))
+	_check("none in frame returns -1", PhotoRules.nearest_in_frame(origin, [Vector2(900, 900)]) == -1)
+	_check("empty list returns -1", PhotoRules.nearest_in_frame(origin, []) == -1)
+	_check("picks the nearest", PhotoRules.nearest_in_frame(origin, [Vector2(200, 100), Vector2(130, 100), Vector2(160, 100)]) == 1)
+	_check("skips far, picks near", PhotoRules.nearest_in_frame(origin, [Vector2(900, 900), Vector2(150, 100)]) == 1)
+
 	cs.free()
 	ev.free()
 	print("\n%d checks, %d failed" % [_checks, _failures])

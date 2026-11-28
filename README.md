@@ -120,6 +120,7 @@ Code layout: `scripts/` (autoloads `camera_state.gd` and `evidence.gd`, plus pla
 
 ## Design docs
 Full detail is in [`ideas/`](ideas/):
+- [references-and-tropes.md](ideas/references-and-tropes.md): TV Tropes & Game UI Database mapping (TOEM, Persona 3, Silent Hill, Outlast)
 - [gameplay-direction.md](ideas/gameplay-direction.md): the photo loop
 - [story-and-gameplay.md](ideas/story-and-gameplay.md): premise, folklore, stages
 - [story-and-endings.md](ideas/story-and-endings.md): story spine, evidence, the three endings

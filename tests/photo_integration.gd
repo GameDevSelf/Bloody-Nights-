@@ -133,6 +133,42 @@ func _ready() -> void:
 	await _frames(3)
 	_check("exit loads stage 2", main.stage_number == 2)
 
+	print("Corridor between stages")
+	main.load_stage(2)
+	await _frames(2)
+	player.global_position = StageData.get_stage(2).exit.get_center()
+	await _frames(3)
+	_check("stage 2 exit starts the corridor", main.mode == main.Mode.CORRIDOR and main.corridor != null and main.stage == null)
+	var cor = main.corridor
+	_check("corridor hides the player and has no threats", not player.visible)
+	CameraState.set_raised(true)
+	_check("photo with no ghost in range misses", cor.take_photo() == false or cor.ghost_alive == false)
+	cor.z = CorridorRules.GHOST_Z - 6.0
+	cor.ghost_alive = true
+	var bat0 := CameraState.battery
+	CameraState.battery = 50.0
+	_check("camcorder photo captures the woman in white", cor.take_photo() == true and cor.ghost_photographed)
+	_check("capturing her refills battery", CameraState.battery > 50.0)
+	CameraState.battery = bat0
+	CameraState.set_raised(false)
+	cor.z = CorridorRules.GHOST_Z - 1.0
+	cor.ghost_alive = true
+	cor.step(0.1, true, 0.0)
+	_check("walking into her makes her vanish", not cor.ghost_alive)
+	for i in 200:
+		cor.step(0.1, true, 0.0)
+		if cor.z >= CorridorRules.LOCK_Z:
+			break
+	cor.step(0.1, true, 0.0)
+	_check("reaching the end stalls and darkens", cor.state == cor.S.STALL)
+	var done := [false]
+	cor.finished.connect(func(): done[0] = true)
+	for i in 60:
+		cor.step(0.1, false, 0.0)
+	_check("lunge ends the corridor", done[0])
+	await _frames(2)
+	_check("corridor clears and stage 3 loads", main.mode == main.Mode.PLAYING and main.stage_number == 3 and main.corridor == null and player.visible)
+
 	print("Finale: caught is Sealed, retry keeps evidence")
 	Evidence.reset()
 	Evidence.collect("capsule")

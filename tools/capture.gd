@@ -34,6 +34,17 @@ func _ready() -> void:
 			var t = main.stage.threats[0]
 			player.global_position = t.global_position + Vector2(90, 0)
 			CameraState.set_raised(true)
+		"corr0", "corr1", "corr2", "corr3":
+			main._start_corridor(2)
+			var c = main.corridor
+			c.z = [10.5, 12.5, 20.0, 29.0][int(extra.substr(4))]
+			c.ghost_alive = true
+			CameraState.set_raised(int(extra.substr(4)) == 2)
+			if extra == "corr3":
+				c.state = c.S.LUNGE
+				c.t = 0.3
+				c.light = 0.06
+			c.step(0.01, false, 0.0)
 		"puzzle":
 			player.global_position = Vector2(560, 120)
 			CameraState.set_raised(true)

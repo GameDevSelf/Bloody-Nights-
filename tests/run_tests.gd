@@ -190,6 +190,25 @@ func _init() -> void:
 	_check("offset stays inside the max", absf(Trauma.offset(1.0, 5.3).x) <= Trauma.MAX_OFFSET.x and absf(Trauma.offset(1.0, 5.3).y) <= Trauma.MAX_OFFSET.y)
 	_check("small hits move less than big ones", Trauma.strength(0.2) < Trauma.strength(0.9) * 0.1)
 
+	print("Corridor")
+	_check("corridors after stages 2, 4, 5 only", CorridorRules.has_corridor(2) and CorridorRules.has_corridor(4) and CorridorRules.has_corridor(5) and not CorridorRules.has_corridor(1) and not CorridorRules.has_corridor(6))
+	for st in CorridorRules.STAGES:
+		var lay := CorridorRules.layout(st)
+		var ok := lay.size() >= 7
+		var last := 0.0
+		for pr in lay:
+			ok = ok and pr.z > last and pr.z < CorridorRules.LOCK_Z and absf(pr.side) == 1.0
+			last = pr.z
+		_check("stage %d layout is ordered and inside the hall" % st, ok)
+	_check("stage 2 has armour, vase, lantern and scroll", ["armour", "vase", "lantern", "scroll"].all(func(k): return CorridorRules.layout(2).any(func(pr): return pr.kind == k)))
+	var pr0: Dictionary = CorridorRules.layout(2)[0]
+	_check("prop asleep when far", CorridorRules.activation(pr0, 0.0) == 0.0)
+	_check("prop fully awake when close", CorridorRules.activation(pr0, pr0.z - 1.0) == 1.0)
+	_check("prop wakes gradually", CorridorRules.activation(pr0, pr0.z - pr0.trig + 0.75) > 0.0 and CorridorRules.activation(pr0, pr0.z - pr0.trig + 0.75) < 1.0)
+	_check("walking stops at the lock point", CorridorRules.advance(28.9, 5.0) == CorridorRules.LOCK_Z)
+	_check("lunger closes in", CorridorRules.lunger_depth(0.0) > CorridorRules.lunger_depth(CorridorRules.LUNGE_TIME) and is_equal_approx(CorridorRules.lunger_depth(99.0), CorridorRules.LUNGER_CLOSE))
+	_check("stalled armour creeps closer", CorridorRules.stall_depth(0.0) > CorridorRules.stall_depth(CorridorRules.STALL_TIME))
+
 	cs.free()
 	ev.free()
 	print("\n%d checks, %d failed" % [_checks, _failures])

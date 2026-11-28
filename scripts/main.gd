@@ -5,7 +5,7 @@ extends Node2D
 signal stage_loaded(n: int)
 signal ending_shown(id: int)
 
-enum Mode { TITLE, PLAYING, ENDING }
+enum Mode { TITLE, PLAYING, ENDING, CORRIDOR }
 
 @onready var player: CharacterBody2D = $Player
 @onready var camera: Camera2D = $Player/Camera2D
@@ -15,6 +15,7 @@ var mode: Mode = Mode.TITLE
 var stage_number := 0
 var stage: Node2D
 var ending_id := -1
+var corridor: CanvasLayer
 var _checkpoint := Vector2.ZERO
 
 
@@ -69,6 +70,11 @@ func quit_to_title() -> void:
 
 func _to_title() -> void:
 	_clear_stage()
+	if corridor:
+		remove_child(corridor)
+		corridor.queue_free()
+		corridor = null
+		player.get_node("Photographer").set_process_unhandled_input(true)
 	mode = Mode.TITLE
 	player.set_physics_process(false)
 	player.visible = false
@@ -114,10 +120,37 @@ func load_stage(n: int) -> void:
 func _next_stage() -> void:
 	if mode != Mode.PLAYING:
 		return
-	if stage_number < StageData.COUNT:
+	if CorridorRules.has_corridor(stage_number):
+		_start_corridor(stage_number)
+	elif stage_number < StageData.COUNT:
 		load_stage(stage_number + 1)
 	else:
 		show_ending(EndingRules.decide(false, Evidence.is_complete()))
+
+
+## First-person corridor between stages. The 2D stage is cleared so nothing hunts you.
+func _start_corridor(from_stage: int) -> void:
+	_clear_stage()
+	mode = Mode.CORRIDOR
+	player.set_physics_process(false)
+	player.visible = false
+	player.get_node("Photographer").set_process_unhandled_input(false)
+	var c := CanvasLayer.new()
+	c.set_script(load("res://scripts/corridor.gd"))
+	c.setup(from_stage)
+	add_child(c)
+	corridor = c
+	c.finished.connect(_end_corridor.bind(from_stage), CONNECT_ONE_SHOT)
+	screens.stage_card("THE CORRIDOR", "Walk. Do not stop to look at the walls.")
+
+
+func _end_corridor(from_stage: int) -> void:
+	if corridor:
+		remove_child(corridor)
+		corridor.queue_free()
+		corridor = null
+	player.get_node("Photographer").set_process_unhandled_input(true)
+	load_stage(from_stage + 1)
 
 
 func _on_caught() -> void:

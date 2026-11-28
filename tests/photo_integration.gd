@@ -1,5 +1,5 @@
 extends Node
-## Integration test on the real scene. Run:
+## Integration test on the real game scene. Run:
 ##   godot --headless --path . res://tests/photo_integration.tscn
 ## Exits with code 1 if any check fails. Needs the autoloads, so it runs as a scene.
 
@@ -14,84 +14,168 @@ func _check(name: String, cond: bool) -> void:
 		_failures += 1
 
 
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().physics_frame
+
+
+func _find(stage: Node2D, evidence_id: String) -> Node2D:
+	for a in stage.anomalies:
+		if a.evidence_id == evidence_id:
+			return a
+	return null
+
+
 func _ready() -> void:
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
-	await get_tree().process_frame
+	await _frames(2)
 	var player: Node2D = main.get_node("Player")
 	var photographer: Node = main.get_node("Player/Photographer")
-	var courtyard: Node2D = main.get_node("CourtyardAnomaly")
-	var dark: Node2D = main.get_node("DarkRoomAnomaly")
 
-	print("Photo integration")
-	_check("anomaly hidden in normal view", not courtyard.visible)
+	print("Title and start")
+	_check("starts on the title screen", main.mode == main.Mode.TITLE and main.screens.is_covering())
+	main.start_new_game()
+	await _frames(2)
+	_check("stage 1 loaded", main.stage_number == 1 and main.mode == main.Mode.PLAYING)
+	_check("title cleared", not main.screens.is_covering())
+	_check("player placed at stage start", player.global_position == StageData.get_stage(1).start)
+
+	print("Photo and anomalies")
+	var st: Node2D = main.stage
+	var fig: Node2D = st.anomalies[1]
+	_check("anomaly hidden in normal view", not fig.visible)
 	_check("no photo while lowered", photographer.take_photo() == false)
-
-	CameraState.reset()
 	CameraState.set_raised(true)
-	_check("anomaly visible while raised", courtyard.visible)
-
-	player.global_position = courtyard.global_position + Vector2(500, 0)
-	_check("photo with nothing in frame misses", photographer.take_photo() == false)
-	_check("no evidence from a miss", Evidence.count() == 0)
-
-	player.global_position = courtyard.global_position + Vector2(30, 0)
-	_check("photo in frame captures", photographer.take_photo() == true)
-	_check("evidence collected", Evidence.has_item("crew_photo") and Evidence.count() == 1)
-	_check("anomaly marked captured", courtyard.captured)
-	_check("same anomaly cannot be captured twice", photographer.take_photo() == false)
-	_check("no duplicate evidence", Evidence.count() == 1)
-
-	player.global_position = dark.global_position + Vector2(20, 0)
-	_check("second anomaly captures", photographer.take_photo() == true)
-	_check("two evidence items", Evidence.count() == 2 and Evidence.has_item("capsule"))
-
+	_check("anomaly visible while raised", fig.visible)
+	player.global_position = Vector2(500, 500)
+	_check("nothing in frame misses", photographer.take_photo() == false)
+	player.global_position = fig.global_position + Vector2(20, 0)
+	_check("harmless fake-out can be photographed", photographer.take_photo() == true)
+	_check("fake-out gives no evidence", Evidence.count() == 0)
+	_check("captured fake-out cannot be re-captured", photographer.take_photo() == false)
 	CameraState.set_raised(false)
-	_check("anomaly hidden again when lowered", not courtyard.visible and not dark.visible)
 
-	print("Hiding and threat")
-	var threat = main.get_node("Threat")
-	var spot: Node2D = main.get_node("HidingSpotA")
-	player.global_position = Vector2(300, 300)
-	_check("cannot hide far from a spot", player.toggle_hide() == false and not player.is_hiding)
-	player.global_position = spot.global_position + Vector2(10, 0)
-	_check("hides near a spot", player.toggle_hide() == true and player.is_hiding)
-	_check("hidden player is invisible", not player.visible)
-	_check("player snaps into the spot", player.global_position == spot.global_position)
+	print("Hiding and noise")
+	main.load_stage(2)
+	await _frames(2)
+	st = main.stage
+	var spot_pos: Vector2 = StageData.get_stage(2).hiding[0]
+	player.global_position = Vector2(700, 300)
+	_check("cannot hide far from a spot", player.toggle_hide() == false)
+	player.global_position = spot_pos + Vector2(10, 0)
+	_check("hides near a spot", player.toggle_hide() == true and player.is_hiding and not player.visible)
 	_check("comes out again", player.toggle_hide() == true and not player.is_hiding and player.visible)
-
-	var caught := [0]
-	main.player_caught.connect(func() -> void: caught[0] += 1)
-	player.global_position = Vector2(200, 200)
-	threat.global_position = Vector2(205, 200)
-	threat.brain.state = ThreatBrain.State.CHASE
-	await get_tree().physics_frame
-	await get_tree().physics_frame
-	_check("being caught emits player_caught", caught[0] >= 1)
-	_check("caught respawns at checkpoint", player.global_position == Vector2(240, 160))
-	_check("evidence kept after being caught", Evidence.count() == 2)
-	_check("threat reset after catch", threat.brain.state == ThreatBrain.State.PATROL)
-
 	var heard := [false]
 	NoiseBus.made.connect(func(_o: Vector2, _r: float) -> void: heard[0] = true)
 	NoiseBus.make(Vector2.ZERO, 10.0)
-	_check("noise autoload emits", heard[0])
+	_check("noise bus emits", heard[0])
 
-	print("Case file UI")
-	var cf = main.get_node("CaseFile")
-	_check("case file starts closed", not cf.visible)
-	_check("case file shows nine rows", cf.row_count() == 9)
+	print("Caught before the finale is a checkpoint")
+	var threat = st.threats[0]
+	Evidence.collect("capsule")
+	player.global_position = Vector2(300, 400)
+	threat.global_position = Vector2(305, 400)
+	threat.brain.state = ThreatBrain.State.CHASE
+	await _frames(3)
+	_check("caught respawns at area start", player.global_position == StageData.get_stage(2).start)
+	_check("still in stage 2", main.mode == main.Mode.PLAYING and main.stage_number == 2)
+	_check("evidence kept", Evidence.has_item("capsule"))
+	_check("threat reset", threat.brain.state == ThreatBrain.State.PATROL)
+
+	print("Battery pickup")
+	CameraState.reset(10.0)
+	player.global_position = StageData.get_stage(2).pickups[0]
+	await _frames(2)
+	_check("pickup adds battery", CameraState.battery > 40.0)
+
+	print("Evidence from objects")
+	main.load_stage(4)
+	await _frames(2)
+	st = main.stage
+	var obj := _find(st, "torn_log")
+	CameraState.set_raised(true)
+	player.global_position = obj.global_position + Vector2(10, 0)
 	var before: int = Evidence.count()
-	Evidence.collect("torn_log")
-	await get_tree().process_frame
-	_check("case file refreshes on new evidence", Evidence.count() == before + 1 and cf._title.text.begins_with("CASE FILE   %d / 9" % Evidence.count()))
-	var ev_input := InputEventAction.new()
-	ev_input.action = "case_file"
-	ev_input.pressed = true
-	Input.parse_input_event(ev_input)
-	await get_tree().process_frame
-	await get_tree().process_frame
-	_check("case_file action opens it", cf.visible)
+	_check("photo of an object captures it", photographer.take_photo() == true)
+	_check("object gives key evidence", Evidence.has_item("torn_log") and Evidence.count() == before + 1)
+	CameraState.set_raised(false)
+
+	print("Photo puzzle (stage 3)")
+	Evidence.reset()
+	main.load_stage(3)
+	await _frames(2)
+	st = main.stage
+	CameraState.reset()
+	CameraState.set_raised(true)
+	var frames: Array = []
+	for a in st.anomalies:
+		if a.kind == "frame":
+			frames.append(a)
+	frames.sort_custom(func(a, b): return a.puzzle_index < b.puzzle_index)
+	var order: Array = StageData.get_stage(3).puzzle.order
+	Evidence.reset()
+	player.global_position = frames[order[1]].global_position
+	photographer.take_photo()
+	_check("wrong first frame does not progress", st.puzzle_progress == 0 and not st.puzzle_done)
+	for i in order:
+		player.global_position = frames[i].global_position
+		photographer.take_photo()
+	_check("right order solves it", st.puzzle_done)
+	_check("puzzle gives the capsule", Evidence.has_item("capsule"))
+	CameraState.set_raised(false)
+
+	print("Stage exit and progression")
+	main.load_stage(1)
+	await _frames(2)
+	var ex: Rect2 = StageData.get_stage(1).exit
+	player.global_position = ex.get_center()
+	await _frames(3)
+	_check("exit loads stage 2", main.stage_number == 2)
+
+	print("Finale: caught is Sealed, retry keeps evidence")
+	Evidence.reset()
+	Evidence.collect("capsule")
+	main.load_stage(6)
+	await _frames(2)
+	st = main.stage
+	CameraState.reset(5.0)
+	var ft = st.threats[0]
+	player.global_position = Vector2(300, 300)
+	ft.global_position = Vector2(305, 300)
+	ft.brain.state = ThreatBrain.State.CHASE
+	await _frames(3)
+	_check("caught in finale shows Sealed", main.mode == main.Mode.ENDING and main.ending_id == EndingRules.Ending.SEALED)
+	main._on_accept()
+	await _frames(2)
+	_check("retry returns to stage 6", main.stage_number == 6 and main.mode == main.Mode.PLAYING)
+	_check("retry keeps evidence", Evidence.has_item("capsule"))
+	_check("retry resets battery to the fixed amount", is_equal_approx(CameraState.battery, EndingRules.RETRY_BATTERY))
+
+	print("Finale: original photo needs the rest of the evidence")
+	st = main.stage
+	var orig := _find(st, "original_photo")
+	CameraState.set_raised(true)
+	player.global_position = orig.global_position
+	_check("original photo refused with missing evidence", photographer.take_photo() == false and not Evidence.has_item("original_photo"))
+	for id in Evidence.missing_ids():
+		if id != "original_photo":
+			Evidence.collect(id)
+	_check("original photo allowed with 8 items", photographer.take_photo() == true and Evidence.is_complete())
+	CameraState.set_raised(false)
+
+	print("Endings")
+	player.global_position = StageData.get_stage(6).exit.get_center()
+	await _frames(3)
+	_check("complete evidence gives Break the Cycle", main.mode == main.Mode.ENDING and main.ending_id == EndingRules.Ending.BREAK_THE_CYCLE)
+	main._on_accept()
+	_check("enter returns to the title", main.mode == main.Mode.TITLE)
+	Evidence.collect("capsule")
+	main.load_stage(6)
+	await _frames(2)
+	player.global_position = StageData.get_stage(6).exit.get_center()
+	await _frames(3)
+	_check("missing evidence gives The Official Record", main.ending_id == EndingRules.Ending.OFFICIAL_RECORD)
 
 	print("\n%s" % ("all passed" if _failures == 0 else "%d failed" % _failures))
 	get_tree().quit(1 if _failures > 0 else 0)

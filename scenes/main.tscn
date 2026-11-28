@@ -1,23 +1,12 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/room.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/player.gd" id="3"]
-[ext_resource type="Script" path="res://scripts/dark_zone.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/camcorder_overlay.gd" id="5"]
-[ext_resource type="Shader" path="res://shaders/dark_zone.gdshader" id="6"]
 [ext_resource type="Shader" path="res://shaders/night_vision.gdshader" id="7"]
 [ext_resource type="Script" path="res://scripts/photographer.gd" id="8"]
-[ext_resource type="Script" path="res://scripts/anomaly.gd" id="9"]
-[ext_resource type="Script" path="res://scripts/threat.gd" id="10"]
-[ext_resource type="Script" path="res://scripts/hiding_spot.gd" id="11"]
 [ext_resource type="Script" path="res://scripts/case_file.gd" id="12"]
-
-[sub_resource type="ShaderMaterial" id="Mat_dark"]
-shader = ExtResource("6")
-shader_parameter/player_pos = Vector2(0, 0)
-shader_parameter/reveal_radius = 44.0
-shader_parameter/darkness = 1.0
+[ext_resource type="Script" path="res://scripts/screens.gd" id="13"]
 
 [sub_resource type="ShaderMaterial" id="Mat_nv"]
 shader = ExtResource("7")
@@ -28,20 +17,7 @@ shader_parameter/vignette_radius = 0.75
 [node name="Main" type="Node2D"]
 script = ExtResource("1")
 
-[node name="Courtyard" type="Node2D" parent="."]
-script = ExtResource("2")
-size = Vector2(480, 320)
-title = "STAGE 1: COURTYARD (lit)"
-
-[node name="DarkRoom" type="Node2D" parent="."]
-position = Vector2(520, 0)
-script = ExtResource("2")
-size = Vector2(320, 320)
-floor_color = Color(0.2, 0.16, 0.16, 1)
-title = "DARK ROOM (pitch black)"
-
 [node name="Player" type="CharacterBody2D" parent="."]
-position = Vector2(240, 160)
 script = ExtResource("3")
 
 [node name="Camera2D" type="Camera2D" parent="Player"]
@@ -49,38 +25,6 @@ zoom = Vector2(1.6, 1.6)
 
 [node name="Photographer" type="Node" parent="Player"]
 script = ExtResource("8")
-
-[node name="CourtyardAnomaly" type="Node2D" parent="."]
-position = Vector2(360, 120)
-script = ExtResource("9")
-evidence_id = "crew_photo"
-
-[node name="DarkRoomAnomaly" type="Node2D" parent="."]
-position = Vector2(700, 200)
-script = ExtResource("9")
-evidence_id = "capsule"
-
-[node name="Threat" type="CharacterBody2D" parent="."]
-position = Vector2(80, 80)
-script = ExtResource("10")
-patrol = PackedVector2Array(80, 80, 400, 80, 400, 260, 80, 260)
-
-[node name="HidingSpotA" type="Node2D" parent="."]
-position = Vector2(450, 40)
-script = ExtResource("11")
-
-[node name="HidingSpotB" type="Node2D" parent="."]
-position = Vector2(40, 290)
-script = ExtResource("11")
-
-[node name="DarkZone" type="ColorRect" parent="."]
-material = SubResource("Mat_dark")
-offset_left = 520.0
-offset_right = 840.0
-offset_bottom = 320.0
-color = Color(1, 1, 1, 1)
-script = ExtResource("4")
-player_path = NodePath("../Player")
 
 [node name="Camcorder" type="CanvasLayer" parent="."]
 layer = 10
@@ -134,15 +78,26 @@ offset_right = 300.0
 offset_bottom = 706.0
 text = "EVIDENCE 0 / 9"
 
-[node name="Message" type="Label" parent="Camcorder/Hud"]
-layout_mode = 0
-offset_left = 480.0
-offset_top = 640.0
-offset_right = 800.0
-offset_bottom = 666.0
-horizontal_alignment = 1
-modulate = Color(1, 1, 1, 0)
-text = ""
-
 [node name="CaseFile" type="CanvasLayer" parent="."]
 script = ExtResource("12")
+
+[node name="Message" type="Label" parent="Camcorder"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -420.0
+offset_top = -150.0
+offset_right = 420.0
+offset_bottom = -90.0
+grow_horizontal = 2
+grow_vertical = 0
+horizontal_alignment = 1
+autowrap_mode = 3
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+modulate = Color(1, 1, 1, 0)
+
+[node name="Screens" type="CanvasLayer" parent="."]
+script = ExtResource("13")

@@ -6,6 +6,8 @@ signal raised_changed(raised: bool)
 signal battery_changed(value: float)
 ## hit is true when the photo captured a new anomaly.
 signal photo_taken(hit: bool)
+## A line of text for the HUD message (found notes, evidence, pickups).
+signal note(text: String)
 
 const BATTERY_MAX := 100.0
 ## Battery lost per second while the camcorder is raised. Tune in playtests.

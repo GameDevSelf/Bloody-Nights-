@@ -118,6 +118,70 @@ func _init() -> void:
 	_check("other slots stay missing", sl.filter(func(s): return s.found).size() == 1)
 	_check("every key item has a name", ev.NAMES.size() == ev.KEY_ITEMS.size())
 
+	print("Endings")
+	_check("caught in finale is Sealed", EndingRules.decide(true, true) == EndingRules.Ending.SEALED)
+	_check("caught beats missing evidence", EndingRules.decide(true, false) == EndingRules.Ending.SEALED)
+	_check("complete evidence breaks the cycle", EndingRules.decide(false, true) == EndingRules.Ending.BREAK_THE_CYCLE)
+	_check("missing evidence is the official record", EndingRules.decide(false, false) == EndingRules.Ending.OFFICIAL_RECORD)
+	_check("every ending has title and body", [0, 1, 2].all(func(i): return EndingRules.text(i).title != "" and EndingRules.text(i).body != ""))
+	_check("retry battery is positive and not full", EndingRules.RETRY_BATTERY > 0.0 and EndingRules.RETRY_BATTERY < 100.0)
+
+	print("Puzzle rules")
+	var order := [2, 0, 1]
+	var r := PuzzleRules.submit(order, 0, 2)
+	_check("right first pick progresses", r.progress == 1 and not r.solved and not r.reset)
+	r = PuzzleRules.submit(order, 1, 0)
+	r = PuzzleRules.submit(order, r.progress, 1)
+	_check("full order solves", r.solved and r.progress == 3)
+	r = PuzzleRules.submit(order, 1, 1)
+	_check("wrong pick resets", r.reset and r.progress == 0 and not r.solved)
+	r = PuzzleRules.submit(order, 2, 2)
+	_check("wrong pick that is the first frame restarts at one", r.reset and r.progress == 1)
+
+	print("Stage data")
+	var all_ids := {}
+	for n in range(1, StageData.COUNT + 1):
+		var sd := StageData.get_stage(n)
+		_check("stage %d has data" % n, sd.has("bounds") and sd.has("exit") and sd.has("start"))
+		var bnd: Rect2 = sd.bounds
+		_check("stage %d start inside bounds and not in a wall" % n, bnd.has_point(sd.start) and sd.walls.all(func(w): return not w.grow(10).has_point(sd.start)))
+		_check("stage %d exit inside bounds" % n, bnd.encloses(sd.exit))
+		var inside := true
+		for a in sd.anomalies:
+			inside = inside and bnd.has_point(a.pos) and sd.walls.all(func(w): return not w.has_point(a.pos))
+		for h in sd.hiding:
+			inside = inside and bnd.has_point(h) and sd.walls.all(func(w): return not w.has_point(h))
+		for p in sd.pickups:
+			inside = inside and bnd.has_point(p) and sd.walls.all(func(w): return not w.has_point(p))
+		_check("stage %d placements inside bounds and clear of walls" % n, inside)
+		for id in StageData.evidence_ids(n):
+			_check("evidence id %s is a real key item" % id, ev.KEY_ITEMS.has(id))
+			_check("evidence id %s appears once" % id, not all_ids.has(id))
+			all_ids[id] = n
+	print("Reachability")
+	for n in range(1, StageData.COUNT + 1):
+		var rd := StageData.get_stage(n)
+		var reach := Reach.reachable(rd)
+		_check("stage %d exit reachable" % n, Reach.can_reach(reach, (rd.exit as Rect2).get_center()))
+		var all_ok := true
+		for a in rd.anomalies:
+			all_ok = all_ok and Reach.can_reach(reach, a.pos)
+		for h in rd.hiding:
+			all_ok = all_ok and Reach.can_reach(reach, h)
+		for p in rd.pickups:
+			all_ok = all_ok and Reach.can_reach(reach, p)
+		_check("stage %d every anomaly, hiding spot and pickup reachable" % n, all_ok)
+		var patrol_ok := true
+		for t in rd.threats:
+			for wp in t.patrol:
+				patrol_ok = patrol_ok and Reach.can_reach(reach, wp)
+		_check("stage %d threat patrols are on walkable ground" % n, patrol_ok)
+
+	_check("all nine key items are obtainable", all_ids.size() == 9)
+	_check("the finale is the last stage only", StageData.get_stage(6).finale and not StageData.get_stage(5).finale)
+	_check("stage 3 puzzle has three frames", StageData.get_stage(3).anomalies.filter(func(a): return a.kind == "frame").size() == 3)
+	_check("stage 6 gate needs the other eight items", StageData.get_stage(6).anomalies.any(func(a): return a.id == "original_photo" and a.req == 8))
+
 	cs.free()
 	ev.free()
 	print("\n%d checks, %d failed" % [_checks, _failures])

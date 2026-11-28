@@ -7,7 +7,9 @@ extends CanvasLayer
 @onready var _battery: Label = $Hud/Battery
 @onready var _evidence: Label = $Hud/Evidence
 @onready var _flash: ColorRect = $PhotoFlash
-@onready var _message: Label = $Hud/Message
+@onready var _message: Label = $Message
+
+var _msg_tween: Tween
 
 var _timecode := 0.0
 var _mat: ShaderMaterial
@@ -18,6 +20,7 @@ func _ready() -> void:
 	CameraState.raised_changed.connect(_on_raised_changed)
 	CameraState.battery_changed.connect(_on_battery_changed)
 	CameraState.photo_taken.connect(_on_photo_taken)
+	CameraState.note.connect(_on_note)
 	Evidence.changed.connect(_on_evidence_changed)
 	_on_raised_changed(CameraState.raised)
 	_on_battery_changed(CameraState.battery)
@@ -50,10 +53,16 @@ func _on_evidence_changed(found: int, total: int) -> void:
 	_evidence.text = "EVIDENCE %d / %d" % [found, total]
 
 
-func _on_photo_taken(hit: bool) -> void:
+func _on_photo_taken(_hit: bool) -> void:
 	# Short white flash for the freeze-frame feel, then fade.
 	_flash.modulate.a = 0.85
 	create_tween().tween_property(_flash, "modulate:a", 0.0, 0.25)
-	_message.text = "SUBJECT CAPTURED" if hit else "NOTHING IN FRAME"
+
+
+func _on_note(text: String) -> void:
+	_message.text = text
 	_message.modulate.a = 1.0
-	create_tween().tween_property(_message, "modulate:a", 0.0, 1.2).set_delay(0.6)
+	if _msg_tween:
+		_msg_tween.kill()
+	_msg_tween = create_tween()
+	_msg_tween.tween_property(_message, "modulate:a", 0.0, 1.0).set_delay(3.5)

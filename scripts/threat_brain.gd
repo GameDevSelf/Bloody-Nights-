@@ -20,6 +20,8 @@ const SPEED_INVESTIGATE := 75.0
 const SPEED_CHASE := 130.0
 
 var state: State = State.PATROL
+## Per-threat sight, set by the stage. Defaults to SIGHT_RANGE.
+var sight_range := SIGHT_RANGE
 ## Where the threat wants to go right now.
 var target := Vector2.ZERO
 var waypoints: Array[Vector2] = []
@@ -56,7 +58,7 @@ func hear(origin: Vector2, radius: float, pos: Vector2) -> void:
 ## Advances the AI. Returns true if the player was caught this step.
 func update(delta: float, pos: Vector2, player_pos: Vector2, player_hidden: bool) -> bool:
 	var dist := pos.distance_to(player_pos)
-	var sees := not player_hidden and dist <= SIGHT_RANGE
+	var sees := not player_hidden and dist <= sight_range
 	if sees:
 		state = State.CHASE
 		target = player_pos

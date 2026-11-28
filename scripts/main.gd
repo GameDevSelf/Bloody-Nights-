@@ -1,28 +1,141 @@
 extends Node2D
-## Stage 1 test scene: a lit courtyard with one threat and hiding spots, and one pitch-black room.
-## Getting caught is a checkpoint: back to the start, the threat resets, evidence is kept.
-## T collects the next missing evidence item (test only).
+## Game flow: title, six stages, three endings, retry from the finale.
+## Debug builds only: F2 skips to the next stage, F3 grants all evidence.
 
-signal player_caught
+signal stage_loaded(n: int)
+signal ending_shown(id: int)
 
-@onready var _player: Node2D = $Player
-@onready var _threat = $Threat
-@onready var _checkpoint: Vector2 = _player.global_position
+enum Mode { TITLE, PLAYING, ENDING }
+
+@onready var player: CharacterBody2D = $Player
+@onready var camera: Camera2D = $Player/Camera2D
+@onready var screens = $Screens
+
+var mode: Mode = Mode.TITLE
+var stage_number := 0
+var stage: Node2D
+var ending_id := -1
+var _checkpoint := Vector2.ZERO
 
 
 func _ready() -> void:
-	_threat.caught.connect(_on_caught)
-
-
-func _on_caught() -> void:
-	_player.global_position = _checkpoint
-	_player.set_hidden(false)
-	_threat.reset()
-	player_caught.emit()
+	player.set_physics_process(false)
+	player.visible = false
+	Evidence.reset()
+	CameraState.reset()
+	screens.show_title()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and event.keycode == KEY_T:
-		var missing := Evidence.missing_ids()
-		if missing.size() > 0:
-			Evidence.collect(missing[0])
+	if event.is_action_pressed("ui_accept"):
+		_on_accept()
+	elif OS.is_debug_build() and mode == Mode.PLAYING and event is InputEventKey and event.pressed:
+		if event.keycode == KEY_F2:
+			_next_stage()
+		elif event.keycode == KEY_F3:
+			for id in Evidence.missing_ids():
+				Evidence.collect(id)
+
+
+func _on_accept() -> void:
+	match mode:
+		Mode.TITLE:
+			start_new_game()
+		Mode.ENDING:
+			if ending_id == EndingRules.Ending.SEALED:
+				retry_finale()
+			else:
+				_to_title()
+
+
+func start_new_game() -> void:
+	Evidence.reset()
+	CameraState.reset()
+	load_stage(1)
+
+
+## After the Sealed ending: stage 6 again, evidence kept, battery and threats reset.
+func retry_finale() -> void:
+	CameraState.reset(EndingRules.RETRY_BATTERY)
+	load_stage(StageData.COUNT)
+
+
+func _to_title() -> void:
+	_clear_stage()
+	mode = Mode.TITLE
+	player.set_physics_process(false)
+	player.visible = false
+	Evidence.reset()
+	CameraState.reset()
+	screens.show_title()
+
+
+func _clear_stage() -> void:
+	if stage:
+		remove_child(stage)
+		stage.queue_free()
+		stage = null
+
+
+func load_stage(n: int) -> void:
+	_clear_stage()
+	stage_number = n
+	var d := StageData.get_stage(n)
+	stage = Node2D.new()
+	stage.set_script(load("res://scripts/stage.gd"))
+	add_child(stage)
+	stage.setup(d, player)
+	stage.exit_reached.connect(_next_stage)
+	stage.caught.connect(_on_caught)
+	_checkpoint = d.start
+	player.global_position = d.start
+	player.set_hidden(false)
+	player.visible = true
+	player.set_physics_process(true)
+	var b: Rect2 = d.bounds
+	camera.limit_left = int(b.position.x) - 40
+	camera.limit_top = int(b.position.y) - 40
+	camera.limit_right = int(b.end.x) + 40
+	camera.limit_bottom = int(b.end.y) + 40
+	camera.reset_smoothing()
+	mode = Mode.PLAYING
+	screens.hide_all()
+	screens.stage_card(d.title, d.subtitle)
+	stage_loaded.emit(n)
+
+
+func _next_stage() -> void:
+	if mode != Mode.PLAYING:
+		return
+	if stage_number < StageData.COUNT:
+		load_stage(stage_number + 1)
+	else:
+		show_ending(EndingRules.decide(false, Evidence.is_complete()))
+
+
+func _on_caught() -> void:
+	if mode != Mode.PLAYING:
+		return
+	if StageData.get_stage(stage_number).finale:
+		show_ending(EndingRules.Ending.SEALED)
+		return
+	# Before the finale being caught is only a checkpoint.
+	player.global_position = _checkpoint
+	player.set_hidden(false)
+	stage.reset_threats()
+	CameraState.note.emit("YOU WERE CAUGHT. YOU WAKE AT THE START OF THE AREA.")
+
+
+func show_ending(id: int) -> void:
+	ending_id = id
+	mode = Mode.ENDING
+	player.set_physics_process(false)
+	CameraState.set_raised(false)
+	var t := EndingRules.text(id)
+	var extra := "\n\nEvidence: %d / %d" % [Evidence.count(), Evidence.total()]
+	if id == EndingRules.Ending.OFFICIAL_RECORD:
+		extra += "\n" + "\n".join(PackedStringArray(Evidence.missing_hints()))
+	var prompt := "Press Enter to retry from the foundation level" if id == EndingRules.Ending.SEALED else "Press Enter to return to the title"
+	screens.show_text(t.title, t.body + extra, prompt)
+	_clear_stage()
+	ending_shown.emit(id)

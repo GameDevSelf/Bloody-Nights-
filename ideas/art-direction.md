@@ -30,4 +30,6 @@ Goal: 3D look without building or sourcing 3D assets.
 - **Trade-off:** no free camera rotation. Acceptable for this game.
 
 ## Engine note
+See [art-references.md](art-references.md) for visual targets.
+
 Godot covers all of the above natively (`PointLight2D`, `LightOccluder2D`, y-sort, shaders). Final engine call belongs to issue #2.

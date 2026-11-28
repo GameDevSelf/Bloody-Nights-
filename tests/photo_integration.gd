@@ -77,5 +77,21 @@ func _ready() -> void:
 	NoiseBus.make(Vector2.ZERO, 10.0)
 	_check("noise autoload emits", heard[0])
 
+	print("Case file UI")
+	var cf = main.get_node("CaseFile")
+	_check("case file starts closed", not cf.visible)
+	_check("case file shows nine rows", cf.row_count() == 9)
+	var before: int = Evidence.count()
+	Evidence.collect("torn_log")
+	await get_tree().process_frame
+	_check("case file refreshes on new evidence", Evidence.count() == before + 1 and cf._title.text.begins_with("CASE FILE   %d / 9" % Evidence.count()))
+	var ev_input := InputEventAction.new()
+	ev_input.action = "case_file"
+	ev_input.pressed = true
+	Input.parse_input_event(ev_input)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check("case_file action opens it", cf.visible)
+
 	print("\n%s" % ("all passed" if _failures == 0 else "%d failed" % _failures))
 	get_tree().quit(1 if _failures > 0 else 0)

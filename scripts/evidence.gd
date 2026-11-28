@@ -17,6 +17,19 @@ const KEY_ITEMS := {
 	"official_signature": "A signature on the foundation record is missing",
 }
 
+## id -> short name shown once the item is found.
+const NAMES := {
+	"crew_photo": "Foundation crew photograph",
+	"capsule": "Sealed capsule",
+	"original_photo": "Recreated original photograph",
+	"torn_log": "Torn clock tower log",
+	"clock_mechanism": "Clock mechanism",
+	"night_worker_belongings": "Night worker's belongings",
+	"verdict_recording": "Tunnel verdict recording",
+	"cell_register": "Cell register",
+	"official_signature": "Official's signature",
+}
+
 var _found := {}
 
 
@@ -57,6 +70,16 @@ func missing_hints() -> Array:
 	var out: Array = []
 	for id in missing_ids():
 		out.append(KEY_ITEMS[id])
+	return out
+
+
+## One entry per key item, in order, for the case file screen.
+## text is the item name when found, otherwise the vague hint.
+func slots() -> Array:
+	var out: Array = []
+	for id in KEY_ITEMS:
+		var found := _found.has(id)
+		out.append({"id": id, "found": found, "text": NAMES[id] if found else KEY_ITEMS[id]})
 	return out
 
 

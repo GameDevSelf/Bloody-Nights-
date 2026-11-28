@@ -106,6 +106,18 @@ func _init() -> void:
 	_check("hidden player is not seen", not e.update(0.1, Vector2(0, 0), Vector2(20, 0), true) and e.state == ThreatBrain.State.PATROL)
 	_check("speeds rise with alert", e.speed() < ThreatBrain.SPEED_INVESTIGATE and ThreatBrain.SPEED_INVESTIGATE < ThreatBrain.SPEED_CHASE)
 
+	print("Case file slots")
+	ev.reset()
+	var sl: Array = ev.slots()
+	_check("nine slots", sl.size() == 9)
+	_check("all slots start missing with hints", sl.all(func(s): return not s.found and s.text == ev.KEY_ITEMS[s.id]))
+	ev.collect("capsule")
+	sl = ev.slots()
+	var cap = sl.filter(func(s): return s.id == "capsule")[0]
+	_check("found slot shows the item name", cap.found and cap.text == ev.NAMES["capsule"])
+	_check("other slots stay missing", sl.filter(func(s): return s.found).size() == 1)
+	_check("every key item has a name", ev.NAMES.size() == ev.KEY_ITEMS.size())
+
 	cs.free()
 	ev.free()
 	print("\n%d checks, %d failed" % [_checks, _failures])

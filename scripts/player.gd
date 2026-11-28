@@ -63,5 +63,5 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_circle(Vector2.ZERO, 8.0, Color(0.85, 0.85, 0.9))
-	draw_circle(Vector2(0, -3), 3.0, Color(0.1, 0.1, 0.12))
+	# In first-person view mode, player body is not drawn on screen
+	pass

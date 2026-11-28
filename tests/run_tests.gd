@@ -231,7 +231,7 @@ func _init() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Records.path))
 
 	print("Sound")
-	var sounds := {"shutter": SoundSynth.shutter(), "footstep": SoundSynth.footstep(), "pickup": SoundSynth.pickup(), "glass": SoundSynth.glass(), "creak": SoundSynth.creak(), "stinger": SoundSynth.stinger(), "door": SoundSynth.door(), "heartbeat": SoundSynth.heartbeat(), "drone": SoundSynth.drone()}
+	var sounds := {"shutter": SoundSynth.shutter(), "footstep": SoundSynth.footstep(), "pickup": SoundSynth.pickup(), "glass": SoundSynth.glass(), "creak": SoundSynth.creak(), "stinger": SoundSynth.stinger(), "door": SoundSynth.door(), "heartbeat": SoundSynth.heartbeat(), "drone": SoundSynth.drone(), "bell": SoundSynth.bell(), "static": SoundSynth.radio_static()}
 	for fn in sounds:
 		var bytes: PackedByteArray = sounds[fn]
 		_check("%s makes audible sound" % fn, bytes.size() > 100 and SoundSynth.peak(bytes) > 2000)

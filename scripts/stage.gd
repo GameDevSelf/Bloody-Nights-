@@ -16,6 +16,7 @@ var puzzle_progress := 0
 var puzzle_done := false
 var _pickups: Array = []
 var _finished := false
+var _cold_rect: ColorRect
 
 
 func setup(d: Dictionary, p: Node2D) -> void:
@@ -37,7 +38,20 @@ func setup(d: Dictionary, p: Node2D) -> void:
 		_build_threat(t)
 	if d.has("puzzle"):
 		puzzle_done = Evidence.has_item(d.puzzle.reward)
+	_build_cold_layer()
 	queue_redraw()
+
+
+## A cool blue tint over the whole screen, below the camcorder layer. Its alpha follows the cold spots.
+func _build_cold_layer() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 5
+	_cold_rect = ColorRect.new()
+	_cold_rect.color = Color(0.45, 0.7, 1.0, 0.0)
+	_cold_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_cold_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(_cold_rect)
+	add_child(layer)
 
 
 func reset_threats() -> void:
@@ -140,6 +154,7 @@ func _physics_process(_delta: float) -> void:
 	for t in threats:
 		spots.append(t.global_position)
 	CameraState.proximity = ProximityRules.value(ProximityRules.nearest(player.global_position, spots))
+	_cold_rect.color.a = ColdRules.tint_alpha(ColdRules.strongest(player.global_position, data.get("cold", [])))
 	for pos in _pickups.duplicate():
 		if player.global_position.distance_to(pos) <= PICKUP_RANGE:
 			_pickups.erase(pos)

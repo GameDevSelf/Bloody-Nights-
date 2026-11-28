@@ -272,6 +272,19 @@ func _init() -> void:
 	tb.update(0.1, Vector2.ZERO, Vector2(110, 0), false)
 	_check("seen at 110 once the camcorder glows", tb.state == ThreatBrain.State.CHASE)
 
+	print("Cold spots")
+	var spot := {"pos": Vector2(100, 100), "radius": 50.0}
+	_check("centre is fully cold", ColdRules.strength(Vector2(100, 100), spot) == 1.0)
+	_check("outside is not cold", ColdRules.strength(Vector2(300, 100), spot) == 0.0)
+	_check("halfway is half", is_equal_approx(ColdRules.strength(Vector2(125, 100), spot), 0.5))
+	_check("zero radius never cold", ColdRules.strength(Vector2(100, 100), {"pos": Vector2(100, 100), "radius": 0.0}) == 0.0)
+	_check("strongest of several", ColdRules.strongest(Vector2(100, 100), [spot, {"pos": Vector2(900, 900), "radius": 10.0}]) == 1.0)
+	_check("no spots is warm", ColdRules.strongest(Vector2.ZERO, []) == 0.0)
+	_check("tint stays under the max", ColdRules.tint_alpha(5.0) == ColdRules.MAX_TINT)
+	for n in range(1, StageData.COUNT + 1):
+		for cold_spot in StageData.get_stage(n).get("cold", []):
+			_check("stage %d cold spot is inside the stage" % n, (StageData.get_stage(n).bounds as Rect2).has_point(cold_spot.pos) and cold_spot.radius > 0.0)
+
 	cs.free()
 	ev.free()
 	print("\n%d checks, %d failed" % [_checks, _failures])

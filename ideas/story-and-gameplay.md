@@ -1,9 +1,9 @@
 # Story and Gameplay
 
-Status: **draft**. Items marked **[Proposed]** are suggestions, not decisions. Decided so far: camcorder as a mode. Combines the photo loop (TOEM-style), the Persona 3 + Silent Hill look, the camcorder view, the Sultan Abdul Samad storyboard and the building's local folklore.
+Status: **draft**. Items marked **[Proposed]** are suggestions, not decisions. Endings and the story spine are in [story-and-endings.md](story-and-endings.md), and the threats are in [horror-systems.md](horror-systems.md). Combines the photo loop (TOEM-style), the Persona 3 + Silent Hill look, the camcorder view, the Sultan Abdul Samad storyboard and the building's local folklore.
 
 ## Premise
-You are a freelance documentation photographer hired to photograph the Sultan Abdul Samad Building one evening for a heritage archive. The building has a hidden hour at **10:13 PM**, a repeating event from its past. Once you start photographing, you get pulled into it.
+You are a freelance documentation photographer hired to photograph the Sultan Abdul Samad Building one evening for a heritage archive. The building has a hidden hour at **10:13 PM**, a repeating event from its past. Once you start photographing, you get pulled into it. The player is **anonymous** (decided).
 
 ## Folklore source
 Four local urban legends about the building, supplied by the repo owner. They are word-of-mouth rumours, not verified history. Check real sources before shipping and keep the game clearly fictional.
@@ -21,11 +21,11 @@ Four local urban legends about the building, supplied by the repo owner. They ar
 - During construction, a worker was sealed into the foundation. The official record replaced him with a time capsule.
 - Decades later, a night-shift worker in the clock tower was caught in an incident at 10:13 PM and also left out of the records.
 - The building **replays that moment** every night and pulls in a new witness each loop. Its foundation holds the first victim, and the clock tower holds the latest.
-- Old photographs keep showing a figure where nobody should be. That figure is the trapped worker.
-- A fictional senior official also walks the verandas at night. He was a judge or minister who signed off on the foundation record and on what happened in the courts' holding cells **[Proposed]**. He is a witness, not a threat, and his cold spots mark where evidence is.
+- Old photographs keep showing a figure where nobody should be. That figure is the foundation worker, the first of several threats.
+- A fictional senior official (the Official) walks the verandas at night. He was a judge or minister who signed off on the foundation record and on what happened in the courts' holding cells **[Proposed]**. He does not chase, but touching him sends the player back to a checkpoint. His cold spots mark where evidence is.
 - Under the building, the old courtroom tunnel keeps replaying the voices of the people moved through it.
 - The red brick under white plaster is the visual rule: the clean surface is the official record, and the red underneath is what it covers.
-- Twist: you are the next witness, so your own photo ends up in the archive.
+- Twist: you are the next witness. If you fail, the building keeps you (see story-and-endings.md).
 
 ## Core loop
 Explore, photograph, collect evidence, unlock the next area.
@@ -45,10 +45,11 @@ Explore, photograph, collect evidence, unlock the next area.
 - Each area needs a set evidence count to unlock the next.
 - **Record vs legend:** the case file has two columns, "Official record" and "What the photos show". Collecting evidence moves entries from one to the other **[Proposed]**.
 
-## Fear and fail state **[Proposed]**
-- A dread meter rises near anomalies and in the dark, and falls in lit safe spots.
-- At maximum the screen distorts and you return to the last safe point, losing some battery.
-- No combat and no way to stop a threat. You solve, hide or run.
+## Fear and fail state
+- **Dread meter dropped.** Battery, threats, noise and hiding already provide the pressure (see horror-systems.md).
+- **No combat and no way to stop a threat (decided).** You solve, hide or run.
+- **Caught before the finale [Proposed]:** return to the last checkpoint.
+- **Caught during the finale:** ending 2, Sealed. See story-and-endings.md.
 
 ## Stages
 
@@ -65,19 +66,21 @@ An old photo shows a figure where nobody should be. The real room is empty. **Co
 Records all point to **10:13 PM**. As you reach the top, the clock stops and the hidden hour begins. The sky turns Dark Hour colour and blood red appears for the first time. A note here links the tower incident to the foundation: the same figure, the same hour **[Proposed]**. A plaque says the clock stopped once before, in 1941 **[unverified]**, which makes 10:13 the second stop. Heavy rhythmic boots echo at the tower base before the hidden hour begins.
 
 ### Stage 5: The building changes (horror begins)
-Rooms are empty, doors locked, layouts wrong, sounds come from places you cannot reach. The exit is locked. Same rooms reused in an altered state, which keeps asset cost low. The figure appears and can only be seen through the camcorder. Stealth, hiding, running. Full Silent Hill otherworld: fog, rust, grime overlay, red accent, radio static near the threat. The white plaster peels away and the red brick shows through.
+Rooms are empty, doors locked, layouts wrong, sounds come from places you cannot reach. The exit is locked. Same rooms reused in an altered state, which keeps asset cost low. The Foundation Worker appears and can only be seen through the camcorder. Stealth, hiding, running. Full Silent Hill otherworld: fog, rust, grime overlay, red accent, radio static near the threat. The white plaster peels away and the red brick shows through.
 
 **Tunnel level [Proposed]:** the way out leads down into a basement of holding cells and a long tunnel to a closed courtroom wing. It exists only in the changed building. Camera-only murmurs play from the cells, and a verdict-style voice repeats. This is the hardest stealth section. It also leads to the foundation level in Stage 6.
 
 ### Stage 6: Break the cycle (finale)
 **[Proposed]** Reach the foundation level through the tunnel, a deeper basement area that only exists in the changed building. Find the sealed place where the first worker was buried, and the time capsule that replaced him in the record. Photograph the scene exactly as the original construction photo shows it. Return to the clock tower and trigger the clock while the threats chase you, with nothing to stop them but hiding and running.
 
-**Ending:** the clock reaches 10:13 and everything returns to normal. You walk out and look back. The clock runs normally.
-**Final shot:** in one of the old photographs, you are standing inside it. Cut to black.
+**The ending depends on how the finale goes.** The three endings (Break the Cycle, Sealed, The Official Record) are in [story-and-endings.md](story-and-endings.md). The Stage 6 text above describes the true ending's route.
 
-## Endings **[Proposed]**
-- **True ending:** recreate the original photograph and free the figure, as above.
-- **Bad ending:** run out of battery or dread before finishing, and you become the figure in the next loop's photo.
+## Endings (decided: three)
+1. **Break the Cycle (true):** all nine key evidence items, survive, recreate the photo, trigger the clock.
+2. **Sealed (bad, harsher):** caught in the finale. The building walls the player into the foundation and a new photographer arrives.
+3. **The Official Record:** survive with missing evidence and take the clean exit.
+
+Full detail and the decision table are in [story-and-endings.md](story-and-endings.md).
 
 ## Look
 Persona 3 + Silent Hill, 2D faked as 3D, camcorder overlay for the camera view. See art-direction.md and art-references.md.
@@ -85,13 +88,11 @@ Persona 3 + Silent Hill, 2D faked as 3D, camcorder overlay for the camera view. 
 ## MVP scope
 1. Stages 1 to 3 and one version of stage 5.
 2. Camera, camcorder mode, evidence case file and gating.
-3. One threat and one puzzle type (match the old photo).
-4. Stage 4, the foundation level and the full ending come after the vertical slice works.
+3. One threat (the Official) and one puzzle type (match the old photo).
+4. Stage 4, the foundation level and the three endings come after the vertical slice works.
 
 ## Open decisions
-1. Is the figure the threat, or no threat until stage 5?
-2. Keep the dread meter and battery limit, or cut them for jam scope?
-3. Single ending or true plus bad?
-4. Fictionalize the building name and layout? Recommended, especially since the folklore involves real deaths in a real place.
-5. Confirm the phantom official is a fictional character, not a real former Prime Minister.
-6. Verify the 1941 clock stop, the "darah yang dibalut" nickname and the tunnel details before using them as fact.
+1. Fictionalize the building name and layout? Recommended, especially since the folklore involves real deaths in a real place.
+2. Confirm the Official is a fictional character, not a real former Prime Minister.
+3. Verify the 1941 clock stop, the "darah yang dibalut" nickname and the tunnel details before using them as fact.
+4. Open questions about key evidence, the finale retry and victim names are in story-and-endings.md.

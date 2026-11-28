@@ -1,0 +1,98 @@
+# Story and Endings
+
+Status: **decided** by the owner: anonymous player, three endings, the third ending comes from missing evidence, and the bad ending is harsher than a loop reset. Everything marked **[Proposed]** is my draft of the details.
+
+## Story spine
+The player is an **anonymous** freelance photographer. There is no family link and no personal backstory. The player is a stranger who walks into someone else's record, and the story is about the people who were left out of it.
+
+**The idea:** the official record and the photographs disagree. Two people were erased from the record, and the building replays the moment until someone documents it properly.
+
+| Who | What the record says | What the photos show |
+|---|---|---|
+| **The foundation worker** (1894 to 1897) **[Proposed]** | A time capsule was sealed under the cornerstone | A man was sealed in with it |
+| **The night worker** (clock tower, 10:13 PM) **[Proposed]** | Nothing. No entry for that night | A man was caught in the tower when the clock stopped |
+| **You** | A freelancer hired to photograph the building | The next witness. The building keeps whoever it can use |
+
+Both victims are unnamed in the record, and the player can restore their names by collecting evidence. The player stays anonymous so the names the player finds are the only ones that matter.
+
+## Reveal path **[Proposed]**
+1. **Stage 1:** the caretaker avoids the clock tower and jokes about "blood wrapped in white", then goes quiet.
+2. **Stage 2:** footsteps, a cold spot, a door that closes itself. The Official paces the veranda.
+3. **Stage 3:** an old photo has a figure that is not in the room. The construction crew photo has one man too many. Display text says "time capsule".
+4. **Stage 4:** tower records point to 10:13 PM and the clock stops. A log entry for that night is missing, as if torn out.
+5. **Stage 5:** the building changes. In the holding cells and tunnel the player hears the voices of people moved out of public sight. The record is not just missing two people.
+6. **Stage 6:** the foundation level. The sealed place, the capsule, and the original photo to recreate.
+
+## Key evidence **[Proposed]**
+Nine key items, three per area. These decide the ending. Normal photos and collectibles do not count.
+
+| Area | Key evidence |
+|---|---|
+| **Foundation** (stages 3 and 6) | 1. Construction crew photo with the extra man. 2. The capsule that replaced him. 3. The original photo, recreated at the foundation |
+| **Clock tower** (stage 4) | 4. The torn log entry for 10:13 PM. 5. The stopped clock mechanism. 6. The night worker's belongings |
+| **Tunnel and cells** (stage 5) | 7. The verdict recording. 8. The holding cell register. 9. The Official's signature on the foundation record |
+
+Items 3 and 9 sit at the end of the longest and most dangerous routes, so the player has to earn them.
+
+## How the ending is decided
+Two checks at the finale: **was the player caught**, and **is the key evidence complete**.
+
+| | All 9 key items | Missing any |
+|---|---|---|
+| **Reaches the clock tower alive** | **Ending 1: Break the Cycle** | **Ending 3: The Official Record** |
+| **Caught in the finale** | **Ending 2: Sealed** | **Ending 2: Sealed** |
+
+- Being caught before the finale sends the player back to the last checkpoint **[Proposed]**. Only the finale is final, so the ending cannot be lost to one early mistake.
+- Ending 3 follows from missing evidence, as the owner chose. Note that this makes it the default result for an incomplete run, not a secret. If you want a truly hidden ending, we can add a separate trigger later.
+
+## Ending 1: Break the Cycle (true)
+**Condition:** all nine key items, reach the clock tower alive, recreate the original photo at the foundation, trigger the clock.
+
+- The clock reaches 10:13 PM and the building returns to normal. The white plaster closes over the red brick.
+- The foundation worker and the night worker now have names in the archive, entered from the player's evidence.
+- The player walks out and looks back. The clock runs.
+- **Final shot:** in the old photographs the figures are gone. The player is standing in one, but as the photographer behind the camera, with a shadow in the frame. They are part of the record, not a victim of it. Cut to black.
+
+## Ending 2: Sealed (bad, harsher)
+**Condition:** caught during the finale.
+
+The owner wanted something harsher than a loop reset. The building does not restart. It **keeps** the player.
+
+- The threats take the player down through the tunnel to the foundation level, to the sealed place.
+- The player is walled in. The camcorder keeps recording, and the last footage plays as the bricks close. The REC timecode reaches 10:13 and the image cuts out.
+- Time passes. A new heritage photographer arrives at the courtyard at dusk, the same opening as stage 1.
+- In the exhibition hall, the old construction crew photograph now has **one man too many**, and he is holding a camcorder. A faint **REC** dot sits in the corner of the frame.
+- **Final shot:** the new photographer raises their own camera and the frame glitches. Cut to black.
+
+This ending has two harsh parts: the player is buried alive, and the game says the loop continues with a new victim. It also matches the foundation legend directly.
+
+**Save rule [Proposed]:** after ending 2 the game returns to the title screen and the last checkpoint is wiped, so the run is truly lost. Keep an option to load the stage 6 checkpoint for players who want to retry. Without that option a lost finale costs the player the whole game, which may be too harsh.
+
+## Ending 3: The Official Record (missing evidence)
+**Condition:** reach the clock tower alive with any key item missing.
+
+Without all nine items, the original photo cannot be recreated and the cycle cannot be broken. The only route left is the clean exit.
+
+- The player triggers the clock and the building returns to normal. The exit unlocks.
+- The player is paid and files the clean photographs.
+- The archive publishes them as the official record.
+- **Credits:** over the published photographs, the figures appear one by one, slowly. The Official stands in the last one and looks at the camera.
+- **Final shot:** nothing is solved, and the player knows it. Cut to black.
+
+**Feedback for the player:** show the missing evidence count on the exit screen ("7 of 9") so they know a better ending exists. This makes the hidden-by-evidence design fair.
+
+## Cost
+| Item | Effort |
+|---|---|
+| Ending 1 | One cutscene, a name-entry UI for the archive, a final photo set |
+| Ending 2 | One cutscene, the walling-in animation, a title-screen reset |
+| Ending 3 | One credits sequence over the clean photographs |
+| Evidence tracking | One counter of key items, nine flags |
+
+All three share the same stages. The difference is the final scene and the flags, so the cost is mostly writing and three short scenes.
+
+## Open questions
+1. Is nine key items the right number? Fewer is easier, more makes ending 1 harder to earn.
+2. Should the player be able to retry the finale after ending 2 (see save rule), or is a wipe intended?
+3. Does the player get a hint that evidence is missing before the finale, such as a case file that shows "7 of 9"?
+4. Names: should the two victims get invented names, or stay unnamed with only dates?

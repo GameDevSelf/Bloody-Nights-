@@ -1,0 +1,96 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/room.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/player.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/dark_zone.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/camcorder_overlay.gd" id="5"]
+[ext_resource type="Shader" path="res://shaders/dark_zone.gdshader" id="6"]
+[ext_resource type="Shader" path="res://shaders/night_vision.gdshader" id="7"]
+
+[sub_resource type="ShaderMaterial" id="Mat_dark"]
+shader = ExtResource("6")
+shader_parameter/player_pos = Vector2(0, 0)
+shader_parameter/reveal_radius = 44.0
+shader_parameter/darkness = 1.0
+
+[sub_resource type="ShaderMaterial" id="Mat_nv"]
+shader = ExtResource("7")
+shader_parameter/tint = Vector3(0.35, 1, 0.7)
+shader_parameter/grain_amount = 0.14
+shader_parameter/vignette_radius = 0.75
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1")
+
+[node name="Courtyard" type="Node2D" parent="."]
+script = ExtResource("2")
+size = Vector2(480, 320)
+title = "STAGE 1: COURTYARD (lit)"
+
+[node name="DarkRoom" type="Node2D" parent="."]
+position = Vector2(520, 0)
+script = ExtResource("2")
+size = Vector2(320, 320)
+floor_color = Color(0.2, 0.16, 0.16, 1)
+title = "DARK ROOM (pitch black)"
+
+[node name="Player" type="CharacterBody2D" parent="."]
+position = Vector2(240, 160)
+script = ExtResource("3")
+
+[node name="Camera2D" type="Camera2D" parent="Player"]
+zoom = Vector2(1.6, 1.6)
+
+[node name="DarkZone" type="ColorRect" parent="."]
+material = SubResource("Mat_dark")
+offset_left = 520.0
+offset_right = 840.0
+offset_bottom = 320.0
+color = Color(1, 1, 1, 1)
+script = ExtResource("4")
+player_path = NodePath("../Player")
+
+[node name="Camcorder" type="CanvasLayer" parent="."]
+layer = 10
+script = ExtResource("5")
+
+[node name="Filter" type="ColorRect" parent="Camcorder"]
+material = SubResource("Mat_nv")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
+
+[node name="Hud" type="Control" parent="Camcorder"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Rec" type="Label" parent="Camcorder/Hud"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 16.0
+offset_right = 300.0
+offset_bottom = 42.0
+theme_override_colors/font_color = Color(0.9, 0.1, 0.1, 1)
+text = "REC  00:00:00"
+
+[node name="Battery" type="Label" parent="Camcorder/Hud"]
+layout_mode = 0
+offset_left = 1100.0
+offset_top = 16.0
+offset_right = 1260.0
+offset_bottom = 42.0
+text = "BAT 100%"
+
+[node name="Evidence" type="Label" parent="Camcorder/Hud"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 680.0
+offset_right = 300.0
+offset_bottom = 706.0
+text = "EVIDENCE 0 / 9"

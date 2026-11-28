@@ -5,7 +5,7 @@ A 2D horror game made to look 3D. You are an anonymous freelance photographer hi
 **Influences:** TOEM (photo-collecting loop), Persona 3 (hidden hour, colour blocking, UI), Silent Hill (fog, decay, otherworld), Outlast (night-vision camcorder, hiding, no combat).
 
 ## Status
-Design phase. No code yet. The engine is not decided (Godot is the default candidate, see issue #2). Items marked **[Proposed]** below are drafts, not decisions.
+Build phase started. Engine: **Godot 4.7** (GL Compatibility renderer). The project is a prototype with placeholder art: a lit courtyard, one pitch-black room, the camcorder and the evidence counter. Items marked **[Proposed]** below are drafts, not decisions.
 
 ## Core loop
 Explore, **photograph**, collect **evidence** into the case file, unlock the next area.
@@ -97,6 +97,23 @@ The case file shows nine slots from the start, greyed out until found, with a "7
 4. One threat (the Official) and one puzzle type (photo matching).
 5. One pitch-black room, hiding, noise and one chase.
 6. Stage 4, the foundation level and the three endings come after the vertical slice works.
+
+## Running the prototype
+Requires Godot 4.7.
+
+```
+godot --path .                                          # run the game
+godot --headless --path . --script res://tests/run_tests.gd   # run the tests
+```
+
+| Key | Action |
+|---|---|
+| WASD or arrows | Move |
+| Shift | Run (only while the camcorder is lowered) |
+| Q or right mouse | Raise or lower the camcorder (toggle) |
+| E | Collect the next test evidence item |
+
+Code layout: `scripts/` (autoloads `camera_state.gd` and `evidence.gd`, plus player and overlay), `shaders/` (night vision and dark zone), `scenes/main.tscn` (test scene), `tests/` (headless checks).
 
 ## Design docs
 Full detail is in [`ideas/`](ideas/):

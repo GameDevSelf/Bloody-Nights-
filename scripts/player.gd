@@ -1,12 +1,14 @@
 extends CharacterBody2D
-## Top-down player. Walk and run while the camcorder is lowered, walk only while raised.
-## Can hide in a hiding spot (interact key). Footsteps make noise that threats hear.
+## 2.5D Pseudo-3D billboard player. Walk and run while camcorder lowered, walk only while raised.
+## Can hide in a locker/alcove (interact key). Footsteps make noise that threats hear.
 
 const NOISE_INTERVAL := 0.4
 const HIDE_RANGE := 28.0
 
 var is_hiding := false
 var _noise_timer := 0.0
+var _sprite: Sprite2D
+var _facing := 1.0
 
 
 func _ready() -> void:
@@ -16,7 +18,14 @@ func _ready() -> void:
 	circle.radius = 7.0
 	shape.shape = circle
 	add_child(shape)
-	queue_redraw()
+	_build_sprite()
+
+
+func _build_sprite() -> void:
+	_sprite = Sprite2D.new()
+	_sprite.texture = Assets.get_tex("char_player")
+	_sprite.offset = Vector2(0, -18)
+	add_child(_sprite)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -24,8 +33,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		toggle_hide()
 
 
-## Hide in the nearest hiding spot, or come out if already hiding.
-## Returns true if the hiding state changed.
 func toggle_hide() -> bool:
 	if is_hiding:
 		set_hidden(false)
@@ -55,13 +62,16 @@ func _physics_process(delta: float) -> void:
 	var running := Input.is_action_pressed("run")
 	velocity = dir * Movement.speed(running, CameraState.raised)
 	move_and_slide()
+	if dir.x != 0.0:
+		_facing = signf(dir.x)
+		if _sprite:
+			_sprite.scale.x = _facing
 	if dir != Vector2.ZERO:
 		_noise_timer -= delta
 		if _noise_timer <= 0.0:
 			_noise_timer = NOISE_INTERVAL
 			NoiseBus.make(global_position, NoiseRules.footstep(running, CameraState.raised))
-
-
-func _draw() -> void:
-	draw_circle(Vector2.ZERO, 8.0, Color(0.85, 0.85, 0.9))
-	draw_circle(Vector2(0, -3), 3.0, Color(0.1, 0.1, 0.12))
+		if _sprite:
+			_sprite.offset.y = -18 + sin(Time.get_ticks_msec() * 0.015) * 2.0
+	elif _sprite:
+		_sprite.offset.y = -18.0

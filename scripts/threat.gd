@@ -1,6 +1,6 @@
 extends CharacterBody2D
-## A threat. Exists only in camcorder view. Patrols, hears noise, chases on sight.
-## kind: official, worker, voices, night. They differ in speed, sight, hearing and look.
+## A 2.5D pseudo-3D billboard threat. Exists only in camcorder view.
+## Patrols, hears noise, chases on sight.
 
 signal caught
 
@@ -8,13 +8,12 @@ signal caught
 
 var kind := "official"
 var speed_mult := 1.0
-## 0 means use the default sight range.
 var sight := 0.0
 var hear_mult := 1.0
 var brain := ThreatBrain.new()
 var _start := Vector2.ZERO
 var _was_chasing := false
-## A thump when a threat close by spots you. Farther ones do not rattle the camera.
+var _sprite: Sprite2D
 const SPOT_SHAKE_RANGE := 260.0
 
 
@@ -31,10 +30,23 @@ func _ready() -> void:
 	add_child(shape)
 	collision_layer = 0
 	collision_mask = 1
+	_build_sprite()
 	visible = CameraState.raised
 	CameraState.raised_changed.connect(_on_raised)
 	NoiseBus.made.connect(_on_noise)
-	queue_redraw()
+
+
+func _build_sprite() -> void:
+	_sprite = Sprite2D.new()
+	var tex_id := "char_official"
+	match kind:
+		"worker": tex_id = "char_worker"
+		"voices": tex_id = "char_voices"
+		"night": tex_id = "char_night"
+		_: tex_id = "char_official"
+	_sprite.texture = Assets.get_tex(tex_id)
+	_sprite.offset = Vector2(0, -20)
+	add_child(_sprite)
 
 
 func _on_raised(r: bool) -> void:
@@ -72,26 +84,11 @@ func _physics_process(delta: float) -> void:
 	var spd := brain.speed() * speed_mult
 	if spd > 0.0 and to_target.length() > ThreatBrain.ARRIVE_RANGE:
 		velocity = to_target.normalized() * spd
+		if _sprite and velocity.x != 0.0:
+			_sprite.scale.x = signf(velocity.x)
 	else:
 		velocity = Vector2.ZERO
 	move_and_slide()
-
-
-func _draw() -> void:
-	match kind:
-		"worker":
-			# Hunched, dusty, a head too large.
-			draw_rect(Rect2(-9, -12, 18, 26), Color(0.55, 0.4, 0.25, 0.9))
-			draw_circle(Vector2(0, -17), 8.0, Color(0.7, 0.55, 0.4, 0.9))
-		"voices":
-			# Barely there: three pale rings.
-			for r in [6.0, 11.0, 16.0]:
-				draw_arc(Vector2.ZERO, r, 0.0, TAU, 24, Color(0.7, 0.8, 0.9, 0.35), 1.5)
-		"night":
-			# Tall, dark, with a lantern glow.
-			draw_rect(Rect2(-7, -20, 14, 40), Color(0.25, 0.1, 0.35, 0.95))
-			draw_circle(Vector2(0, -24), 7.0, Color(0.35, 0.15, 0.45, 0.95))
-			draw_circle(Vector2(10, 4), 4.0, Color(0.95, 0.8, 0.3, 0.9))
-		_:
-			draw_rect(Rect2(-8, -16, 16, 32), Color(0.7, 0.05, 0.05, 0.9))
-			draw_circle(Vector2(0, -20), 7.0, Color(0.85, 0.1, 0.1, 0.9))
+	if _sprite:
+		# Spectral bob / float
+		_sprite.offset.y = -20 + sin(Time.get_ticks_msec() * 0.008) * (3.0 if kind == "voices" else 1.5)

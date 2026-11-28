@@ -34,8 +34,11 @@ Explore, photograph, collect evidence, unlock the next area.
 **Decided:** camcorder is a mode. Normal view keeps the Persona 3 + Silent Hill look. Raising the camera switches to a green night-vision viewfinder, and anomalies exist only there.
 - **Normal photo:** fills the assignment checklist.
 - **Camcorder mode:** shows anomalies, ghosts and evidence that the eye cannot see. Grainy green night-vision look.
-- **Battery** limits camcorder use **[Proposed]**. Batteries can be found in the building.
-- **Flash** stuns the threat, costs a charge **[Proposed]**.
+- **Battery** is the only cost of using the camcorder (decided, no photo limit). Batteries can be found in the building.
+- **Movement (decided):** walk and run when the camera is lowered, walk only when raised. Raising is hold or toggle, player's choice.
+- **Dark areas (decided):** some places are pitch black and only readable through the camcorder's night vision, like Outlast.
+- **Camera flash (restored) [Proposed]:** a photo flash that lights dark shots, costs extra battery and draws nearby threats. It does not stun anything.
+- **No flashlight and no way to stop a threat (decided).** The player can only hide or run.
 
 ## Evidence and case file
 - Evidence photos go into a case file (the Stampbook equivalent).
@@ -45,7 +48,7 @@ Explore, photograph, collect evidence, unlock the next area.
 ## Fear and fail state **[Proposed]**
 - A dread meter rises near anomalies and in the dark, and falls in lit safe spots.
 - At maximum the screen distorts and you return to the last safe point, losing some battery.
-- No combat. You solve, hide or flash.
+- No combat and no way to stop a threat. You solve, hide or run.
 
 ## Stages
 
@@ -62,12 +65,12 @@ An old photo shows a figure where nobody should be. The real room is empty. **Co
 Records all point to **10:13 PM**. As you reach the top, the clock stops and the hidden hour begins. The sky turns Dark Hour colour and blood red appears for the first time. A note here links the tower incident to the foundation: the same figure, the same hour **[Proposed]**. A plaque says the clock stopped once before, in 1941 **[unverified]**, which makes 10:13 the second stop. Heavy rhythmic boots echo at the tower base before the hidden hour begins.
 
 ### Stage 5: The building changes (horror begins)
-Rooms are empty, doors locked, layouts wrong, sounds come from places you cannot reach. The exit is locked. Same rooms reused in an altered state, which keeps asset cost low. The figure appears and can only be seen through the camcorder. Stealth, hiding, flash. Full Silent Hill otherworld: fog, rust, grime overlay, red accent, radio static near the threat. The white plaster peels away and the red brick shows through.
+Rooms are empty, doors locked, layouts wrong, sounds come from places you cannot reach. The exit is locked. Same rooms reused in an altered state, which keeps asset cost low. The figure appears and can only be seen through the camcorder. Stealth, hiding, running. Full Silent Hill otherworld: fog, rust, grime overlay, red accent, radio static near the threat. The white plaster peels away and the red brick shows through.
 
 **Tunnel level [Proposed]:** the way out leads down into a basement of holding cells and a long tunnel to a closed courtroom wing. It exists only in the changed building. Camera-only murmurs play from the cells, and a verdict-style voice repeats. This is the hardest stealth section. It also leads to the foundation level in Stage 6.
 
 ### Stage 6: Break the cycle (finale)
-**[Proposed]** Reach the foundation level through the tunnel, a deeper basement area that only exists in the changed building. Find the sealed place where the first worker was buried, and the time capsule that replaced him in the record. Photograph the scene exactly as the original construction photo shows it. Return to the clock tower and trigger the clock while the figure chases you, using the flash.
+**[Proposed]** Reach the foundation level through the tunnel, a deeper basement area that only exists in the changed building. Find the sealed place where the first worker was buried, and the time capsule that replaced him in the record. Photograph the scene exactly as the original construction photo shows it. Return to the clock tower and trigger the clock while the threats chase you, with nothing to stop them but hiding and running.
 
 **Ending:** the clock reaches 10:13 and everything returns to normal. You walk out and look back. The clock runs normally.
 **Final shot:** in one of the old photographs, you are standing inside it. Cut to black.

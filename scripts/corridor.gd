@@ -33,6 +33,8 @@ var _bob := 0.0
 var _clock := 0.0
 var _trauma := 0.0
 var _vignette: GradientTexture2D
+## Royal portraits on the dark-wood wall slabs. Index 0 king, 1 queen.
+var _portraits: Array = []
 
 
 func setup(stage: int) -> void:
@@ -47,6 +49,8 @@ func _ready() -> void:
 	_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_view.draw.connect(_draw_view)
 	add_child(_view)
+	for path in ["res://assets/portrait_king_s.png", "res://assets/portrait_queen_s.png"]:
+		_portraits.append(load(path))
 	var g := Gradient.new()
 	g.offsets = PackedFloat32Array([0.35, 1.0])
 	g.colors = PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0.92)])
@@ -278,6 +282,50 @@ func _draw_hall(pj: Callable) -> void:
 		_view.draw_line(pj.call(-HALF_W, 0, d0), pj.call(-HALF_W, CEIL, d0), bc, 4.0)
 		_view.draw_line(pj.call(HALF_W, 0, d0), pj.call(HALF_W, CEIL, d0), bc, 4.0)
 		_view.draw_line(pj.call(-HALF_W, CEIL, d0), pj.call(HALF_W, CEIL, d0), bc, 4.0)
+		# Kings and queens watch from the dark-wood slabs, one wall at a time.
+		if k % 2 == 1:
+			var side := -1.0 if (k / 2) % 2 == 0 else 1.0
+			_draw_portrait(pj, k, side, d0, d1, dm, e)
+
+
+## A framed portrait flat on a side wall. Alternates king and queen. Blood runs from the frame,
+## and the closer you get the more the eyes seem to glow.
+func _draw_portrait(pj: Callable, k: int, side: float, d0: float, d1: float, dm: float, e: float) -> void:
+	if _portraits.is_empty():
+		return
+	var tex: Texture2D = _portraits[(k / 2) % 2]
+	var X: float = side * (HALF_W - 0.01)
+	var pad := 0.12
+	var a := d0 + pad
+	var b := d1 - pad
+	if b - a < 0.05:
+		return
+	var y0 := 0.85
+	var y1 := 2.15
+	var quad := func(ya: float, yb: float, da: float, db: float) -> PackedVector2Array:
+		return PackedVector2Array([pj.call(X, yb, da), pj.call(X, yb, db), pj.call(X, ya, db), pj.call(X, ya, da)])
+	# Wooden frame slightly larger than the canvas.
+	_view.draw_colored_polygon(quad.call(y0 - 0.06, y1 + 0.06, a - 0.05, b + 0.05), _shade(Color(0.32, 0.22, 0.1), dm, e))
+	# Near edge is screen-left on the left wall, far edge is screen-left on the right wall.
+	var u0 := 0.0 if side < 0.0 else 1.0
+	var u1 := 1.0 - u0
+	var uvs := PackedVector2Array([Vector2(u0, 0), Vector2(u1, 0), Vector2(u1, 1), Vector2(u0, 1)])
+	var pts: PackedVector2Array = quad.call(y0, y1, a, b)
+	var col := _shade(Color(1.1, 1.0, 0.95), dm, e)
+	_view.draw_polygon(pts, PackedColorArray([col, col, col, col]), uvs, tex)
+	# Blood runs down the wall from the bottom of the frame.
+	var drip := _shade(Color(0.45, 0.02, 0.02), dm, e)
+	for i in 3:
+		var dd := lerpf(a, b, 0.2 + 0.3 * i)
+		_view.draw_line(pj.call(X, y0 - 0.06, dd), pj.call(X, y0 - 0.06 - 0.25 - 0.15 * float(i % 2), dd), drip, 3.0)
+	# Red eyes wake as you pass, same trigger style as the armour.
+	var near := clampf(1.0 - absf(dm) / 5.0, 0.0, 1.0)
+	if near > 0.2 and dm > 0.4:
+		var eye := Color(1.0, 0.1, 0.05, near * (0.5 + 0.5 * sin(_clock * 6.0 + float(k))))
+		var mid := (a + b) * 0.5
+		var r := maxf(_view.size.y * 0.9 / maxf(dm, 0.1) * 0.012, 1.5)
+		_view.draw_circle(pj.call(X, 1.62, mid - 0.11), r, eye)
+		_view.draw_circle(pj.call(X, 1.62, mid + 0.11), r, eye)
 
 
 func _draw_end(pj: Callable, f: float) -> void:

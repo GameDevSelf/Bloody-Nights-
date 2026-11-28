@@ -111,7 +111,9 @@ godot --headless --path . --script res://tests/run_tests.gd   # run the tests
 | WASD or arrows | Move |
 | Shift | Run (only while the camcorder is lowered) |
 | Q or right mouse | Raise or lower the camcorder (toggle) |
-| E | Collect the next test evidence item |
+| E | Hide in a nearby locker, press again to come out |
+| Space / left mouse | Take a photo (camcorder raised) |
+| T | Collect the next test evidence item |
 
 Code layout: `scripts/` (autoloads `camera_state.gd` and `evidence.gd`, plus player and overlay), `shaders/` (night vision and dark zone), `scenes/main.tscn` (test scene), `tests/` (headless checks).
 

@@ -18,6 +18,6 @@ Explore, photograph, collect evidence, unlock the next area.
 
 ## Open questions (for issues #1 and #2)
 - Is there any fail state? (TOEM has none; horror usually needs a threat.)
-- What chases or threatens the player, and how does the camera interact with it (stun, repel, reveal)?
+- What chases or threatens the player, and how does the camera interact with it? (Decided: reveal only. No stun or repel.)
 - How many nights and areas make a minimal MVP?
-- What does the player's camera do beyond taking photos (flash, zoom, film limit)?
+- What does the player's camera do beyond taking photos (zoom; battery is the only cost)?

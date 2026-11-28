@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/room.gd" id="2"]
@@ -9,6 +9,8 @@
 [ext_resource type="Shader" path="res://shaders/night_vision.gdshader" id="7"]
 [ext_resource type="Script" path="res://scripts/photographer.gd" id="8"]
 [ext_resource type="Script" path="res://scripts/anomaly.gd" id="9"]
+[ext_resource type="Script" path="res://scripts/threat.gd" id="10"]
+[ext_resource type="Script" path="res://scripts/hiding_spot.gd" id="11"]
 
 [sub_resource type="ShaderMaterial" id="Mat_dark"]
 shader = ExtResource("6")
@@ -56,6 +58,19 @@ evidence_id = "crew_photo"
 position = Vector2(700, 200)
 script = ExtResource("9")
 evidence_id = "capsule"
+
+[node name="Threat" type="CharacterBody2D" parent="."]
+position = Vector2(80, 80)
+script = ExtResource("10")
+patrol = PackedVector2Array(80, 80, 400, 80, 400, 260, 80, 260)
+
+[node name="HidingSpotA" type="Node2D" parent="."]
+position = Vector2(450, 40)
+script = ExtResource("11")
+
+[node name="HidingSpotB" type="Node2D" parent="."]
+position = Vector2(40, 290)
+script = ExtResource("11")
 
 [node name="DarkZone" type="ColorRect" parent="."]
 material = SubResource("Mat_dark")

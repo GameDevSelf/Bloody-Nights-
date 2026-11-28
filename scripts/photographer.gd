@@ -11,6 +11,7 @@ func take_photo() -> bool:
 	if not CameraState.raised:
 		return false
 	var player := get_parent() as Node2D
+	NoiseBus.make(player.global_position, NoiseRules.RADIUS_PHOTO)
 	var anomalies := get_tree().get_nodes_in_group("anomaly")
 	var positions: Array = []
 	for a in anomalies:

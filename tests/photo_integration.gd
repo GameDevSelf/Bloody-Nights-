@@ -49,5 +49,33 @@ func _ready() -> void:
 	CameraState.set_raised(false)
 	_check("anomaly hidden again when lowered", not courtyard.visible and not dark.visible)
 
+	print("Hiding and threat")
+	var threat = main.get_node("Threat")
+	var spot: Node2D = main.get_node("HidingSpotA")
+	player.global_position = Vector2(300, 300)
+	_check("cannot hide far from a spot", player.toggle_hide() == false and not player.is_hiding)
+	player.global_position = spot.global_position + Vector2(10, 0)
+	_check("hides near a spot", player.toggle_hide() == true and player.is_hiding)
+	_check("hidden player is invisible", not player.visible)
+	_check("player snaps into the spot", player.global_position == spot.global_position)
+	_check("comes out again", player.toggle_hide() == true and not player.is_hiding and player.visible)
+
+	var caught := [0]
+	main.player_caught.connect(func() -> void: caught[0] += 1)
+	player.global_position = Vector2(200, 200)
+	threat.global_position = Vector2(205, 200)
+	threat.brain.state = ThreatBrain.State.CHASE
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	_check("being caught emits player_caught", caught[0] >= 1)
+	_check("caught respawns at checkpoint", player.global_position == Vector2(240, 160))
+	_check("evidence kept after being caught", Evidence.count() == 2)
+	_check("threat reset after catch", threat.brain.state == ThreatBrain.State.PATROL)
+
+	var heard := [false]
+	NoiseBus.made.connect(func(_o: Vector2, _r: float) -> void: heard[0] = true)
+	NoiseBus.make(Vector2.ZERO, 10.0)
+	_check("noise autoload emits", heard[0])
+
 	print("\n%s" % ("all passed" if _failures == 0 else "%d failed" % _failures))
 	get_tree().quit(1 if _failures > 0 else 0)

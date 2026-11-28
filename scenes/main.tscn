@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/room.gd" id="2"]
@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://scripts/anomaly.gd" id="9"]
 [ext_resource type="Script" path="res://scripts/threat.gd" id="10"]
 [ext_resource type="Script" path="res://scripts/hiding_spot.gd" id="11"]
+[ext_resource type="Script" path="res://scripts/case_file.gd" id="12"]
 
 [sub_resource type="ShaderMaterial" id="Mat_dark"]
 shader = ExtResource("6")
@@ -142,3 +143,6 @@ offset_bottom = 666.0
 horizontal_alignment = 1
 modulate = Color(1, 1, 1, 0)
 text = ""
+
+[node name="CaseFile" type="CanvasLayer" parent="."]
+script = ExtResource("12")

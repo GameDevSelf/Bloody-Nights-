@@ -6,6 +6,11 @@ signal raised_changed(raised: bool)
 signal battery_changed(value: float)
 ## hit is true when the photo captured a new anomaly.
 signal photo_taken(hit: bool)
+## A line of text for the HUD message (found notes, evidence, pickups).
+signal note(text: String)
+## Camera shake request, 0..1. Small for routine events, large for being caught.
+signal sound(id: String)
+signal impact(amount: float)
 
 const BATTERY_MAX := 100.0
 ## Battery lost per second while the camcorder is raised. Tune in playtests.
@@ -15,6 +20,10 @@ var raised := false
 var battery := BATTERY_MAX
 ## true: press to raise, press again to lower. false: hold to raise.
 var toggle_mode := true
+## Accessibility: turns screen shake off.
+## Sound effects and ambience on or off (pause menu).
+var sound_on := true
+var reduce_shake := false
 
 
 func set_raised(value: bool) -> void:
@@ -29,6 +38,8 @@ func set_raised(value: bool) -> void:
 func add_battery(amount: float) -> void:
 	battery = clampf(battery + amount, 0.0, BATTERY_MAX)
 	battery_changed.emit(battery)
+	if amount > 0.0:
+		impact.emit(0.12)
 
 
 func reset(start_battery: float = BATTERY_MAX) -> void:

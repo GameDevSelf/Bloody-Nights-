@@ -118,6 +118,140 @@ func _init() -> void:
 	_check("other slots stay missing", sl.filter(func(s): return s.found).size() == 1)
 	_check("every key item has a name", ev.NAMES.size() == ev.KEY_ITEMS.size())
 
+	print("Endings")
+	_check("caught in finale is Sealed", EndingRules.decide(true, true) == EndingRules.Ending.SEALED)
+	_check("caught beats missing evidence", EndingRules.decide(true, false) == EndingRules.Ending.SEALED)
+	_check("complete evidence breaks the cycle", EndingRules.decide(false, true) == EndingRules.Ending.BREAK_THE_CYCLE)
+	_check("missing evidence is the official record", EndingRules.decide(false, false) == EndingRules.Ending.OFFICIAL_RECORD)
+	_check("every ending has title and body", [0, 1, 2].all(func(i): return EndingRules.text(i).title != "" and EndingRules.text(i).body != ""))
+	_check("retry battery is positive and not full", EndingRules.RETRY_BATTERY > 0.0 and EndingRules.RETRY_BATTERY < 100.0)
+
+	print("Puzzle rules")
+	var order := [2, 0, 1]
+	var r := PuzzleRules.submit(order, 0, 2)
+	_check("right first pick progresses", r.progress == 1 and not r.solved and not r.reset)
+	r = PuzzleRules.submit(order, 1, 0)
+	r = PuzzleRules.submit(order, r.progress, 1)
+	_check("full order solves", r.solved and r.progress == 3)
+	r = PuzzleRules.submit(order, 1, 1)
+	_check("wrong pick resets", r.reset and r.progress == 0 and not r.solved)
+	r = PuzzleRules.submit(order, 2, 2)
+	_check("wrong pick that is the first frame restarts at one", r.reset and r.progress == 1)
+
+	print("Stage data")
+	var all_ids := {}
+	for n in range(1, StageData.COUNT + 1):
+		var sd := StageData.get_stage(n)
+		_check("stage %d has data" % n, sd.has("bounds") and sd.has("exit") and sd.has("start"))
+		var bnd: Rect2 = sd.bounds
+		_check("stage %d start inside bounds and not in a wall" % n, bnd.has_point(sd.start) and sd.walls.all(func(w): return not w.grow(10).has_point(sd.start)))
+		_check("stage %d exit inside bounds" % n, bnd.encloses(sd.exit))
+		var inside := true
+		for a in sd.anomalies:
+			inside = inside and bnd.has_point(a.pos) and sd.walls.all(func(w): return not w.has_point(a.pos))
+		for h in sd.hiding:
+			inside = inside and bnd.has_point(h) and sd.walls.all(func(w): return not w.has_point(h))
+		for p in sd.pickups:
+			inside = inside and bnd.has_point(p) and sd.walls.all(func(w): return not w.has_point(p))
+		_check("stage %d placements inside bounds and clear of walls" % n, inside)
+		for id in StageData.evidence_ids(n):
+			_check("evidence id %s is a real key item" % id, ev.KEY_ITEMS.has(id))
+			_check("evidence id %s appears once" % id, not all_ids.has(id))
+			all_ids[id] = n
+	print("Reachability")
+	for n in range(1, StageData.COUNT + 1):
+		var rd := StageData.get_stage(n)
+		var reach := Reach.reachable(rd)
+		_check("stage %d exit reachable" % n, Reach.can_reach(reach, (rd.exit as Rect2).get_center()))
+		var all_ok := true
+		for a in rd.anomalies:
+			all_ok = all_ok and Reach.can_reach(reach, a.pos)
+		for h in rd.hiding:
+			all_ok = all_ok and Reach.can_reach(reach, h)
+		for p in rd.pickups:
+			all_ok = all_ok and Reach.can_reach(reach, p)
+		_check("stage %d every anomaly, hiding spot and pickup reachable" % n, all_ok)
+		var patrol_ok := true
+		for t in rd.threats:
+			for wp in t.patrol:
+				patrol_ok = patrol_ok and Reach.can_reach(reach, wp)
+		_check("stage %d threat patrols are on walkable ground" % n, patrol_ok)
+
+	_check("all nine key items are obtainable", all_ids.size() == 9)
+	_check("the finale is the last stage only", StageData.get_stage(6).finale and not StageData.get_stage(5).finale)
+	_check("stage 3 puzzle has three frames", StageData.get_stage(3).anomalies.filter(func(a): return a.kind == "frame").size() == 3)
+	_check("stage 6 gate needs the other eight items", StageData.get_stage(6).anomalies.any(func(a): return a.id == "original_photo" and a.req == 8))
+
+	print("Screen shake")
+	_check("trauma adds and clamps at 1", Trauma.add(0.8, 0.5) == 1.0 and is_equal_approx(Trauma.add(0.2, 0.3), 0.5))
+	_check("trauma decays to zero and not below", Trauma.step(0.01, 1.0) == 0.0)
+	_check("strength is quadratic", is_equal_approx(Trauma.strength(0.5), 0.25))
+	_check("no trauma, no offset", Trauma.offset(0.0, 3.0) == Vector2.ZERO)
+	_check("offset stays inside the max", absf(Trauma.offset(1.0, 5.3).x) <= Trauma.MAX_OFFSET.x and absf(Trauma.offset(1.0, 5.3).y) <= Trauma.MAX_OFFSET.y)
+	_check("small hits move less than big ones", Trauma.strength(0.2) < Trauma.strength(0.9) * 0.1)
+
+	print("Corridor")
+	_check("corridors after stages 2, 4, 5 only", CorridorRules.has_corridor(2) and CorridorRules.has_corridor(4) and CorridorRules.has_corridor(5) and not CorridorRules.has_corridor(1) and not CorridorRules.has_corridor(6))
+	for st in CorridorRules.STAGES:
+		var lay := CorridorRules.layout(st)
+		var ok := lay.size() >= 7
+		var last := 0.0
+		for pr in lay:
+			ok = ok and pr.z > last and pr.z < CorridorRules.LOCK_Z and absf(pr.side) == 1.0
+			last = pr.z
+		_check("stage %d layout is ordered and inside the hall" % st, ok)
+	_check("stage 2 has armour, vase, lantern and scroll", ["armour", "vase", "lantern", "scroll"].all(func(k): return CorridorRules.layout(2).any(func(pr): return pr.kind == k)))
+	var pr0: Dictionary = CorridorRules.layout(2)[0]
+	_check("prop asleep when far", CorridorRules.activation(pr0, 0.0) == 0.0)
+	_check("prop fully awake when close", CorridorRules.activation(pr0, pr0.z - 1.0) == 1.0)
+	_check("prop wakes gradually", CorridorRules.activation(pr0, pr0.z - pr0.trig + 0.75) > 0.0 and CorridorRules.activation(pr0, pr0.z - pr0.trig + 0.75) < 1.0)
+	_check("walking stops at the lock point", CorridorRules.advance(28.9, 5.0) == CorridorRules.LOCK_Z)
+	_check("lunger closes in", CorridorRules.lunger_depth(0.0) > CorridorRules.lunger_depth(CorridorRules.LUNGE_TIME) and is_equal_approx(CorridorRules.lunger_depth(99.0), CorridorRules.LUNGER_CLOSE))
+	_check("stalled armour creeps closer", CorridorRules.stall_depth(0.0) > CorridorRules.stall_depth(CorridorRules.STALL_TIME))
+
+	print("Ranking")
+	var st0 := RankRules.new_stats()
+	_check("rank D at zero", RankRules.rank(0) == "D")
+	_check("rank thresholds", RankRules.rank(300) == "C" and RankRules.rank(600) == "B" and RankRules.rank(900) == "A" and RankRules.rank(1200) == "S" and RankRules.rank(1199) == "A")
+	_check("full evidence, good ending, fast is S", RankRules.rank(RankRules.score({"hits": 12, "misses": 0, "caught": 0, "ghosts": 3, "seconds": 300.0}, 9, 0)) == "S")
+	_check("official record with no evidence is D", RankRules.rank(RankRules.score(st0, 0, 2)) == "D")
+	var caught_stats := {"hits": 5, "misses": 0, "caught": 4, "ghosts": 0, "seconds": 600.0}
+	var clean_stats := {"hits": 5, "misses": 0, "caught": 0, "ghosts": 0, "seconds": 600.0}
+	_check("being caught lowers the score", RankRules.score(caught_stats, 5, 0) < RankRules.score(clean_stats, 5, 0))
+	_check("score never goes negative", RankRules.score({"hits": 0, "misses": 99, "caught": 9, "ghosts": 0, "seconds": 9999.0}, 0, 1) == 0)
+	_check("time bonus shrinks with time", RankRules.time_bonus(0.0) == RankRules.TIME_BONUS_MAX and RankRules.time_bonus(RankRules.TIME_PAR) == 0 and RankRules.time_bonus(99999.0) == 0)
+	_check("clock format", RankRules.clock(125.0) == "02:05")
+	_check("summary names rank and new best", RankRules.summary(clean_stats, 9, 9, 0, 0).contains("NEW BEST") and not RankRules.summary(clean_stats, 9, 9, 0, 99999).contains("NEW BEST"))
+	Records.path = "user://unit_test_records.cfg"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Records.path))
+	_check("no saved best at first", Records.best() == 0)
+	_check("first score is saved", Records.submit(500) and Records.best() == 500)
+	_check("lower score does not replace best", not Records.submit(400) and Records.best() == 500)
+	_check("higher score replaces best", Records.submit(700) and Records.best() == 700)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Records.path))
+
+	print("Sound")
+	var sounds := {"shutter": SoundSynth.shutter(), "footstep": SoundSynth.footstep(), "pickup": SoundSynth.pickup(), "glass": SoundSynth.glass(), "creak": SoundSynth.creak(), "stinger": SoundSynth.stinger(), "door": SoundSynth.door(), "heartbeat": SoundSynth.heartbeat(), "drone": SoundSynth.drone()}
+	for fn in sounds:
+		var bytes: PackedByteArray = sounds[fn]
+		_check("%s makes audible sound" % fn, bytes.size() > 100 and SoundSynth.peak(bytes) > 2000)
+	_check("thump scales with power", SoundSynth.peak(SoundSynth.thump(1.0)) > SoundSynth.peak(SoundSynth.thump(0.3)))
+	_check("sound never clips", SoundSynth.peak(SoundSynth.stinger()) <= 30000 and SoundSynth.peak(SoundSynth.glass()) <= 30000)
+	var loop := SoundSynth.stream(SoundSynth.heartbeat(), true)
+	_check("loop stream loops the whole clip", loop.loop_mode == AudioStreamWAV.LOOP_FORWARD and loop.loop_end == SoundSynth.heartbeat().size() / 2)
+	_check("one shot stream does not loop", SoundSynth.stream(SoundSynth.shutter()).loop_mode == AudioStreamWAV.LOOP_DISABLED)
+
+	print("Story")
+	for n in range(1, 7):
+		_check("stage %d has an intro" % n, StoryRules.has_intro(n))
+	var lines_ok := true
+	for n in range(1, 7):
+		for l in StoryRules.intro(n) + StoryRules.after_corridor(n):
+			lines_ok = lines_ok and l.size() == 2 and l[0] != "" and l[1] != ""
+	_check("every line has a speaker and text", lines_ok)
+	_check("corridor stages have an aftermath", CorridorRules.STAGES.all(func(n): return not StoryRules.after_corridor(n).is_empty()))
+	_check("stages without a corridor have no aftermath", StoryRules.after_corridor(1).is_empty() and StoryRules.after_corridor(3).is_empty())
+
 	cs.free()
 	ev.free()
 	print("\n%d checks, %d failed" % [_checks, _failures])

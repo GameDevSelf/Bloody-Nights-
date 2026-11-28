@@ -11,12 +11,14 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 CameraState="*res://scripts/camera_state.gd"
 NoiseBus="*res://scripts/noise.gd"
 Evidence="*res://scripts/evidence.gd"
+Sfx="*res://scripts/sfx.gd"
 
 [display]
 
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
 
 [input]
 
@@ -58,6 +60,8 @@ photo={
 }
 
 [rendering]
+
+environment/defaults/default_clear_color=Color(0.02, 0.02, 0.03, 1)
 
 textures/canvas_textures/default_texture_filter=0
 renderer/rendering_method="gl_compatibility"

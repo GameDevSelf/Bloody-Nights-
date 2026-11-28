@@ -24,6 +24,12 @@ var _mat: ShaderMaterial
 
 
 func _ready() -> void:
+	# Load high-grade VHS/Outlast post-process shader
+	var vhs_shader := load("res://shaders/vhs_outlast.gdshader") as Shader
+	if vhs_shader:
+		var sm := ShaderMaterial.new()
+		sm.shader = vhs_shader
+		_filter.material = sm
 	_mat = _filter.material as ShaderMaterial
 	CameraState.raised_changed.connect(_on_raised_changed)
 	CameraState.battery_changed.connect(_on_battery_changed)
@@ -110,7 +116,10 @@ func _process(delta: float) -> void:
 		return
 	_timecode += delta
 	var g := ProximityRules.glitch(CameraState.proximity)
-	_mat.set_shader_parameter("glitch", g)
+	if _mat:
+		_mat.set_shader_parameter("proximity_glitch", g)
+		_mat.set_shader_parameter("battery_ratio", clampf(CameraState.battery / CameraState.BATTERY_MAX, 0.0, 1.0))
+		_mat.set_shader_parameter("night_vision_active", 1.0 if CameraState.raised else 0.0)
 	# Near a threat the timecode jumps.
 	if g > 0.0 and randf() < g * delta * 2.0:
 		_timecode += randf_range(-30.0, 90.0)

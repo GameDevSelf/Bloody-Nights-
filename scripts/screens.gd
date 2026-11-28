@@ -40,7 +40,7 @@ func _ready() -> void:
 	_card = Label.new()
 	_card.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_card.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_card.position.y = 90
+	_card.position.y = 28
 	_card.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_card.add_theme_font_size_override("font_size", 22)
 	_card.add_theme_color_override("font_color", Color(0.85, 0.8, 0.8))
@@ -59,6 +59,10 @@ func show_text(title: String, body: String, prompt: String) -> void:
 	_body.text = body
 	_prompt.text = prompt
 	_bg.visible = true
+	# A stage card still fading must not sit on top of a full screen.
+	if _card_tween:
+		_card_tween.kill()
+	_card.modulate.a = 0.0
 
 
 func show_title() -> void:

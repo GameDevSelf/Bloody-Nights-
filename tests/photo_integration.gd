@@ -224,5 +224,13 @@ func _ready() -> void:
 	main.load_stage(1)
 	await _frames(2)
 
+	print("Stage card and ending screens")
+	main.load_stage(6)
+	await _frames(2)
+	_check("stage card visible on load", main.screens._card.modulate.a > 0.5)
+	main.show_ending(EndingRules.Ending.SEALED)
+	_check("ending hides the stage card", main.screens._card.modulate.a == 0.0 and main.screens.is_covering())
+	main.quit_to_title()
+
 	print("\n%s" % ("all passed" if _failures == 0 else "%d failed" % _failures))
 	get_tree().quit(1 if _failures > 0 else 0)

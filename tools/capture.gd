@@ -9,6 +9,7 @@ func _ready() -> void:
 	var stage_n := int(args[0]) if args.size() > 0 else 1
 	var raised := args.size() > 1 and args[1] == "1"
 	var out := args[2] if args.size() > 2 else "/tmp/bn_capture.png"
+	var extra := args[3] if args.size() > 3 else ""
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	await get_tree().create_timer(0.3).timeout
@@ -17,6 +18,24 @@ func _ready() -> void:
 		main.load_stage(stage_n)
 		await get_tree().create_timer(0.3).timeout
 		if raised:
+			CameraState.set_raised(true)
+	var player: Node2D = main.get_node("Player")
+	match extra:
+		"case":
+			Evidence.collect("capsule")
+			Evidence.collect("torn_log")
+			main.get_node("CaseFile").visible = true
+		"pause":
+			main.get_node("PauseMenu").open()
+		"end0", "end1", "end2":
+			main.show_ending(int(extra.substr(3)))
+		"threat":
+			# Put the player next to a threat and raise the camcorder.
+			var t = main.stage.threats[0]
+			player.global_position = t.global_position + Vector2(90, 0)
+			CameraState.set_raised(true)
+		"puzzle":
+			player.global_position = Vector2(560, 120)
 			CameraState.set_raised(true)
 	await get_tree().create_timer(0.6).timeout
 	get_viewport().get_texture().get_image().save_png(out)

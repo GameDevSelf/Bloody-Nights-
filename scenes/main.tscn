@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/player.gd" id="3"]
@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/case_file.gd" id="12"]
 [ext_resource type="Script" path="res://scripts/screens.gd" id="13"]
 [ext_resource type="Script" path="res://scripts/camera_shake.gd" id="14"]
+[ext_resource type="Script" path="res://scripts/pause_menu.gd" id="15"]
 
 [sub_resource type="ShaderMaterial" id="Mat_nv"]
 shader = ExtResource("7")
@@ -56,28 +57,41 @@ anchor_bottom = 1.0
 mouse_filter = 2
 
 [node name="Rec" type="Label" parent="Camcorder/Hud"]
-layout_mode = 0
-offset_left = 24.0
-offset_top = 16.0
+layout_mode = 1
+anchors_preset = 0
+offset_left = 28.0
+offset_top = 20.0
 offset_right = 300.0
-offset_bottom = 42.0
+offset_bottom = 52.0
 theme_override_colors/font_color = Color(0.9, 0.1, 0.1, 1)
+theme_override_font_sizes/font_size = 22
 text = "REC  00:00:00"
 
 [node name="Battery" type="Label" parent="Camcorder/Hud"]
-layout_mode = 0
-offset_left = 1100.0
-offset_top = 16.0
-offset_right = 1260.0
-offset_bottom = 42.0
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -228.0
+offset_top = 20.0
+offset_right = -28.0
+offset_bottom = 52.0
+grow_horizontal = 0
+horizontal_alignment = 2
+theme_override_font_sizes/font_size = 22
 text = "BAT 100%"
 
 [node name="Evidence" type="Label" parent="Camcorder/Hud"]
-layout_mode = 0
-offset_left = 24.0
-offset_top = 680.0
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = -52.0
 offset_right = 300.0
-offset_bottom = 706.0
+offset_bottom = -20.0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 22
 text = "EVIDENCE 0 / 9"
 
 [node name="CaseFile" type="CanvasLayer" parent="."]
@@ -99,7 +113,11 @@ horizontal_alignment = 1
 autowrap_mode = 3
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 20
 modulate = Color(1, 1, 1, 0)
 
 [node name="Screens" type="CanvasLayer" parent="."]
 script = ExtResource("13")
+
+[node name="PauseMenu" type="CanvasLayer" parent="."]
+script = ExtResource("15")

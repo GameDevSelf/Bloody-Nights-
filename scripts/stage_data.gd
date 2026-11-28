@@ -37,9 +37,9 @@ static func get_stage(n: int) -> Dictionary:
 				"walls": [Rect2(430, 250, 140, 100)],
 				"exit": Rect2(930, 250, 60, 100), "exit_label": "MAIN HALL",
 				"hints": [
-					{"pos": Vector2(40, 180), "text": "WASD move   Shift run (camcorder lowered)"},
-					{"pos": Vector2(40, 205), "text": "Q camcorder   Space photo   E hide   Tab case file"},
-					{"pos": Vector2(40, 230), "text": "Some things exist only on the camcorder."},
+					{"pos": Vector2(40, 400), "text": "WASD move   Shift run (camcorder lowered)"},
+					{"pos": Vector2(40, 425), "text": "Q camcorder   Space photo   E hide   Tab case file   Esc pause"},
+					{"pos": Vector2(40, 450), "text": "Some things exist only on the camcorder."},
 				],
 				"anomalies": [
 					_a(Vector2(250, 120), "note", {"note": "SECURITY LOG: Closing at nine. Do not stay past ten. The clock tower is not to be entered after dark. - Caretaker"}),

@@ -63,6 +63,10 @@ func retry_finale() -> void:
 	load_stage(StageData.COUNT)
 
 
+func quit_to_title() -> void:
+	_to_title()
+
+
 func _to_title() -> void:
 	_clear_stage()
 	mode = Mode.TITLE

@@ -63,7 +63,7 @@ func show_text(title: String, body: String, prompt: String) -> void:
 
 func show_title() -> void:
 	show_text("BLOODY NIGHTS",
-		"You are a freelance photographer, hired to document an old building.\n\nThe official record and the photographs disagree. At 10:13 PM the building replays a night someone erased.\n\nThe camcorder shows what the eye cannot. Look, photograph, collect evidence. You cannot fight what lives here. Hide or run.\n\nWASD move   Shift run   Q camcorder   Space photo   E hide   Tab case file",
+		"You are a freelance photographer, hired to document an old building.\n\nThe official record and the photographs disagree. At 10:13 PM the building replays a night someone erased.\n\nThe camcorder shows what the eye cannot. Look, photograph, collect evidence. You cannot fight what lives here. Hide or run.\n\nWASD move   Shift run   Q camcorder   Space photo   E hide   Tab case file   Esc pause",
 		"Press Enter to begin")
 
 

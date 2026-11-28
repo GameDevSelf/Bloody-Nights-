@@ -10,10 +10,12 @@ func _ready() -> void:
 	var raised := args.size() > 1 and args[1] == "1"
 	var out := args[2] if args.size() > 2 else "/tmp/bn_capture.png"
 	var extra := args[3] if args.size() > 3 else ""
+	Records.path = "user://capture_records.cfg"
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	await get_tree().create_timer(0.3).timeout
 	if stage_n > 0:
+		main.story_enabled = false
 		main.start_new_game()
 		main.load_stage(stage_n)
 		await get_tree().create_timer(0.3).timeout
@@ -45,6 +47,10 @@ func _ready() -> void:
 				c.t = 0.3
 				c.light = 0.06
 			c.step(0.01, false, 0.0)
+		"talk":
+			main.dialogue.play(StoryRules.intro(4))
+			main.dialogue.advance()
+			main.dialogue._text.visible_characters = 999
 		"puzzle":
 			player.global_position = Vector2(560, 120)
 			CameraState.set_raised(true)

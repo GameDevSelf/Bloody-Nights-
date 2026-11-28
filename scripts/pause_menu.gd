@@ -5,6 +5,7 @@ extends CanvasLayer
 var _panel: PanelContainer
 var _resume: Button
 var _mode_btn: Button
+var _sound_btn: Button
 var _shake_btn: Button
 var _title_btn: Button
 
@@ -37,6 +38,7 @@ func _ready() -> void:
 	_resume = _button(box, "Resume", close)
 	_mode_btn = _button(box, "", _toggle_mode)
 	_shake_btn = _button(box, "", _toggle_shake)
+	_sound_btn = _button(box, "", _toggle_sound)
 	_title_btn = _button(box, "Quit to title", _quit_to_title)
 	_refresh()
 
@@ -90,6 +92,12 @@ func _toggle_shake() -> void:
 	_refresh()
 
 
+func _toggle_sound() -> void:
+	CameraState.sound_on = not CameraState.sound_on
+	Sfx.apply_mute()
+	_refresh()
+
+
 func _quit_to_title() -> void:
 	close()
 	get_parent().quit_to_title()
@@ -97,4 +105,5 @@ func _quit_to_title() -> void:
 
 func _refresh() -> void:
 	_mode_btn.text = "Camcorder: %s" % ("press to toggle" if CameraState.toggle_mode else "hold to raise")
+	_sound_btn.text = "Sound: %s" % ("on" if CameraState.sound_on else "off")
 	_shake_btn.text = "Screen shake: %s" % ("off" if CameraState.reduce_shake else "on")

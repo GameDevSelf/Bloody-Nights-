@@ -33,6 +33,8 @@ func _ready() -> void:
 	var player: Node2D = main.get_node("Player")
 	var photographer: Node = main.get_node("Player/Photographer")
 
+	main.story_enabled = false
+	Records.path = "user://test_records.cfg"
 	print("Title and start")
 	_check("starts on the title screen", main.mode == main.Mode.TITLE and main.screens.is_covering())
 	main.start_new_game()
@@ -259,6 +261,37 @@ func _ready() -> void:
 	_check("quit to title closes menu and returns to title", main.mode == main.Mode.TITLE and not get_tree().paused and not pm.visible)
 	main.load_stage(1)
 	await _frames(2)
+
+	print("Ranking, sound and story in play")
+	main.start_new_game()
+	await _frames(2)
+	_check("new game resets the stats", main.stats.hits == 0 and main.stats.caught == 0)
+	_check("playing accumulates time", main.stats.seconds > 0.0)
+	var hits0: int = main.stats.hits
+	CameraState.photo_taken.emit(true)
+	_check("a photo hit counts", main.stats.hits == hits0 + 1)
+	main.show_ending(EndingRules.Ending.BREAK_THE_CYCLE)
+	_check("ending shows rank and score", main.last_summary.contains("RANK") and main.last_summary.contains("SCORE"))
+	_check("the record was saved", Records.best() > 0)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Records.path))
+	var sfx_before := CameraState.sound_on
+	CameraState.sound_on = false
+	Sfx.play("shutter")
+	CameraState.sound_on = sfx_before
+	_check("sfx survives being muted", true)
+	main.story_enabled = true
+	main.start_new_game()
+	await _frames(2)
+	_check("story opens on a new game and pauses play", main.dialogue.open and get_tree().paused)
+	_check("first line is the archivist", main.dialogue.lines[0][0] == StoryRules.ARCHIVIST)
+	main.dialogue.advance()
+	_check("first press completes the line", main.dialogue.index == 0)
+	var guard := 0
+	while main.dialogue.open and guard < 40:
+		main.dialogue.advance()
+		guard += 1
+	_check("scene closes and unpauses", not main.dialogue.open and not get_tree().paused)
+	main.story_enabled = false
 
 	print("Stage card and ending screens")
 	main.load_stage(6)

@@ -16,6 +16,12 @@ var stage_number := 0
 var stage: Node2D
 var ending_id := -1
 var corridor: CanvasLayer
+var dialogue: CanvasLayer
+## Tests turn the story scenes off because they pause the game.
+var story_enabled := true
+var stats := RankRules.new_stats()
+var last_summary := ""
+var _chasing := false
 var _checkpoint := Vector2.ZERO
 
 
@@ -24,7 +30,30 @@ func _ready() -> void:
 	player.visible = false
 	Evidence.reset()
 	CameraState.reset()
+	dialogue = load("res://scripts/dialogue.gd").new()
+	add_child(dialogue)
+	CameraState.photo_taken.connect(_on_photo_stat)
 	screens.show_title()
+
+
+func _on_photo_stat(hit: bool) -> void:
+	if mode == Mode.PLAYING or mode == Mode.CORRIDOR:
+		stats.hits += 1 if hit else 0
+		stats.misses += 0 if hit else 1
+
+
+func _process(delta: float) -> void:
+	if mode == Mode.PLAYING or mode == Mode.CORRIDOR:
+		stats.seconds += delta
+	var chasing: bool = mode == Mode.PLAYING and stage != null and stage.any_chasing()
+	if chasing != _chasing:
+		_chasing = chasing
+		CameraState.sound.emit("chase_on" if chasing else "chase_off")
+
+
+func _tell(scene: Array) -> void:
+	if story_enabled and not scene.is_empty():
+		dialogue.play(scene)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -55,7 +84,9 @@ func _on_accept() -> void:
 func start_new_game() -> void:
 	Evidence.reset()
 	CameraState.reset()
+	stats = RankRules.new_stats()
 	load_stage(1)
+	_tell(StoryRules.intro(1))
 
 
 ## After the Sealed ending: stage 6 again, evidence kept, battery and threats reset.
@@ -120,6 +151,7 @@ func load_stage(n: int) -> void:
 func _next_stage() -> void:
 	if mode != Mode.PLAYING:
 		return
+	CameraState.sound.emit("door")
 	if CorridorRules.has_corridor(stage_number):
 		_start_corridor(stage_number)
 	elif stage_number < StageData.COUNT:
@@ -146,16 +178,21 @@ func _start_corridor(from_stage: int) -> void:
 
 func _end_corridor(from_stage: int) -> void:
 	if corridor:
+		if corridor.ghost_photographed:
+			stats.ghosts += 1
 		remove_child(corridor)
 		corridor.queue_free()
 		corridor = null
 	player.get_node("Photographer").set_process_unhandled_input(true)
 	load_stage(from_stage + 1)
+	_tell(StoryRules.after_corridor(from_stage) + StoryRules.intro(from_stage + 1))
 
 
 func _on_caught() -> void:
 	if mode != Mode.PLAYING:
 		return
+	stats.caught += 1
+	CameraState.sound.emit("stinger")
 	if StageData.get_stage(stage_number).finale:
 		CameraState.impact.emit(1.0)
 		show_ending(EndingRules.Ending.SEALED)
@@ -173,10 +210,15 @@ func show_ending(id: int) -> void:
 	mode = Mode.ENDING
 	player.set_physics_process(false)
 	CameraState.set_raised(false)
+	CameraState.sound.emit("chase_off")
+	CameraState.sound.emit("stinger")
 	var t := EndingRules.text(id)
 	var extra := "\n\nEvidence: %d / %d" % [Evidence.count(), Evidence.total()]
 	if id == EndingRules.Ending.OFFICIAL_RECORD:
 		extra += "\n" + "\n".join(PackedStringArray(Evidence.missing_hints()))
+	last_summary = RankRules.summary(stats, Evidence.count(), Evidence.total(), id, Records.best())
+	Records.submit(RankRules.score(stats, Evidence.count(), id))
+	extra += "\n\n" + last_summary
 	var prompt := "Press Enter to retry from the foundation level" if id == EndingRules.Ending.SEALED else "Press Enter to return to the title"
 	screens.show_text(t.title, t.body + extra, prompt)
 	_clear_stage()

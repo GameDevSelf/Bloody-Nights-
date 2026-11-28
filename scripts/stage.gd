@@ -140,6 +140,7 @@ func _physics_process(_delta: float) -> void:
 		if player.global_position.distance_to(pos) <= PICKUP_RANGE:
 			_pickups.erase(pos)
 			CameraState.add_battery(PICKUP_AMOUNT)
+			CameraState.sound.emit("pickup")
 			CameraState.note.emit("BATTERY +%d%%" % int(PICKUP_AMOUNT))
 			queue_redraw()
 	if (data.exit as Rect2).has_point(player.global_position):

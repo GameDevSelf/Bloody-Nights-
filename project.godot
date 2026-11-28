@@ -11,6 +11,7 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 CameraState="*res://scripts/camera_state.gd"
 NoiseBus="*res://scripts/noise.gd"
 Evidence="*res://scripts/evidence.gd"
+Sfx="*res://scripts/sfx.gd"
 
 [display]
 

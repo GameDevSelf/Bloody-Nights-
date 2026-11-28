@@ -107,6 +107,7 @@ func step(dt: float, walking: bool, strafe: float) -> void:
 				state = S.HIT
 				t = 0.0
 				shock = 1.0
+				CameraState.sound.emit("stinger")
 				CameraState.impact.emit(1.0)
 				CameraState.note.emit("SOMETHING IN THE ARMOUR WAS LOOKING AT YOU THE WHOLE TIME.")
 		S.HIT:
@@ -126,12 +127,14 @@ func _update_props() -> void:
 			match p.kind:
 				"armour":
 					CameraState.impact.emit(0.15)
+					CameraState.sound.emit("creak")
 				"lantern":
 					CameraState.impact.emit(0.08)
 				"scroll":
 					CameraState.impact.emit(0.1)
 		if p.kind == "vase" and a >= 1.0 and p.broke < 0.0 and p.z - z < 0.6:
 			p.broke = _clock
+			CameraState.sound.emit("glass")
 			CameraState.impact.emit(0.3)
 		if p.kind == "lantern" and p.fired:
 			lit_lost += 1

@@ -209,6 +209,49 @@ func _init() -> void:
 	_check("lunger closes in", CorridorRules.lunger_depth(0.0) > CorridorRules.lunger_depth(CorridorRules.LUNGE_TIME) and is_equal_approx(CorridorRules.lunger_depth(99.0), CorridorRules.LUNGER_CLOSE))
 	_check("stalled armour creeps closer", CorridorRules.stall_depth(0.0) > CorridorRules.stall_depth(CorridorRules.STALL_TIME))
 
+	print("Ranking")
+	var st0 := RankRules.new_stats()
+	_check("rank D at zero", RankRules.rank(0) == "D")
+	_check("rank thresholds", RankRules.rank(300) == "C" and RankRules.rank(600) == "B" and RankRules.rank(900) == "A" and RankRules.rank(1200) == "S" and RankRules.rank(1199) == "A")
+	_check("full evidence, good ending, fast is S", RankRules.rank(RankRules.score({"hits": 12, "misses": 0, "caught": 0, "ghosts": 3, "seconds": 300.0}, 9, 0)) == "S")
+	_check("official record with no evidence is D", RankRules.rank(RankRules.score(st0, 0, 2)) == "D")
+	var caught_stats := {"hits": 5, "misses": 0, "caught": 4, "ghosts": 0, "seconds": 600.0}
+	var clean_stats := {"hits": 5, "misses": 0, "caught": 0, "ghosts": 0, "seconds": 600.0}
+	_check("being caught lowers the score", RankRules.score(caught_stats, 5, 0) < RankRules.score(clean_stats, 5, 0))
+	_check("score never goes negative", RankRules.score({"hits": 0, "misses": 99, "caught": 9, "ghosts": 0, "seconds": 9999.0}, 0, 1) == 0)
+	_check("time bonus shrinks with time", RankRules.time_bonus(0.0) == RankRules.TIME_BONUS_MAX and RankRules.time_bonus(RankRules.TIME_PAR) == 0 and RankRules.time_bonus(99999.0) == 0)
+	_check("clock format", RankRules.clock(125.0) == "02:05")
+	_check("summary names rank and new best", RankRules.summary(clean_stats, 9, 9, 0, 0).contains("NEW BEST") and not RankRules.summary(clean_stats, 9, 9, 0, 99999).contains("NEW BEST"))
+	Records.path = "user://unit_test_records.cfg"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Records.path))
+	_check("no saved best at first", Records.best() == 0)
+	_check("first score is saved", Records.submit(500) and Records.best() == 500)
+	_check("lower score does not replace best", not Records.submit(400) and Records.best() == 500)
+	_check("higher score replaces best", Records.submit(700) and Records.best() == 700)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Records.path))
+
+	print("Sound")
+	var sounds := {"shutter": SoundSynth.shutter(), "footstep": SoundSynth.footstep(), "pickup": SoundSynth.pickup(), "glass": SoundSynth.glass(), "creak": SoundSynth.creak(), "stinger": SoundSynth.stinger(), "door": SoundSynth.door(), "heartbeat": SoundSynth.heartbeat(), "drone": SoundSynth.drone()}
+	for fn in sounds:
+		var bytes: PackedByteArray = sounds[fn]
+		_check("%s makes audible sound" % fn, bytes.size() > 100 and SoundSynth.peak(bytes) > 2000)
+	_check("thump scales with power", SoundSynth.peak(SoundSynth.thump(1.0)) > SoundSynth.peak(SoundSynth.thump(0.3)))
+	_check("sound never clips", SoundSynth.peak(SoundSynth.stinger()) <= 30000 and SoundSynth.peak(SoundSynth.glass()) <= 30000)
+	var loop := SoundSynth.stream(SoundSynth.heartbeat(), true)
+	_check("loop stream loops the whole clip", loop.loop_mode == AudioStreamWAV.LOOP_FORWARD and loop.loop_end == SoundSynth.heartbeat().size() / 2)
+	_check("one shot stream does not loop", SoundSynth.stream(SoundSynth.shutter()).loop_mode == AudioStreamWAV.LOOP_DISABLED)
+
+	print("Story")
+	for n in range(1, 7):
+		_check("stage %d has an intro" % n, StoryRules.has_intro(n))
+	var lines_ok := true
+	for n in range(1, 7):
+		for l in StoryRules.intro(n) + StoryRules.after_corridor(n):
+			lines_ok = lines_ok and l.size() == 2 and l[0] != "" and l[1] != ""
+	_check("every line has a speaker and text", lines_ok)
+	_check("corridor stages have an aftermath", CorridorRules.STAGES.all(func(n): return not StoryRules.after_corridor(n).is_empty()))
+	_check("stages without a corridor have no aftermath", StoryRules.after_corridor(1).is_empty() and StoryRules.after_corridor(3).is_empty())
+
 	cs.free()
 	ev.free()
 	print("\n%d checks, %d failed" % [_checks, _failures])

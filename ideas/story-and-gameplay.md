@@ -34,7 +34,9 @@ Explore, photograph, collect evidence, unlock the next area.
 **Decided:** camcorder is a mode. Normal view keeps the Persona 3 + Silent Hill look. Raising the camera switches to a green night-vision viewfinder, and anomalies exist only there.
 - **Normal photo:** fills the assignment checklist.
 - **Camcorder mode:** shows anomalies, ghosts and evidence that the eye cannot see. Grainy green night-vision look.
-- **Battery** limits camcorder use **[Proposed]**. Batteries can be found in the building.
+- **Battery** is the only cost of using the camcorder (decided, no photo limit). Batteries can be found in the building.
+- **Movement (decided):** walk and run when the camera is lowered, walk only when raised. Raising is hold or toggle, player's choice.
+- **Dark areas (decided):** some places are pitch black and only readable through the camcorder's night vision, like Outlast.
 - **Flash** stuns the threat, costs a charge **[Proposed]**.
 
 ## Evidence and case file

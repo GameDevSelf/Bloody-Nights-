@@ -33,6 +33,9 @@ func _ready() -> void:
 	dialogue = load("res://scripts/dialogue.gd").new()
 	add_child(dialogue)
 	CameraState.photo_taken.connect(_on_photo_stat)
+	screens.start_requested.connect(func() -> void:
+		start_new_game()
+	)
 	screens.show_title()
 
 
@@ -85,8 +88,14 @@ func start_new_game() -> void:
 	Evidence.reset()
 	CameraState.reset()
 	stats = RankRules.new_stats()
-	load_stage(1)
-	_tell(StoryRules.intro(1))
+	if story_enabled:
+		screens.play_prologue(func() -> void:
+			load_stage(1)
+			_tell(StoryRules.intro(1))
+		)
+	else:
+		load_stage(1)
+		_tell(StoryRules.intro(1))
 
 
 ## After the Sealed ending: stage 6 again, evidence kept, battery and threats reset.

@@ -109,6 +109,12 @@ func _process(delta: float) -> void:
 	if not CameraState.raised:
 		return
 	_timecode += delta
+	var g := ProximityRules.glitch(CameraState.proximity)
+	_mat.set_shader_parameter("glitch", g)
+	# Near a threat the timecode jumps.
+	if g > 0.0 and randf() < g * delta * 2.0:
+		_timecode += randf_range(-30.0, 90.0)
+		_timecode = maxf(_timecode, 0.0)
 	# Low battery: the picture flickers.
 	_filter.modulate.a = 1.0 if CameraState.battery >= LOW_BATTERY else 0.7 + 0.3 * absf(sin(_timecode * 23.0))
 	var m := int(_timecode / 60.0)

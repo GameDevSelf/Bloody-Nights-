@@ -60,6 +60,7 @@ func _physics_process(delta: float) -> void:
 	var player := get_tree().get_first_node_in_group("player") as Node2D
 	if player == null:
 		return
+	brain.sight_scale = ProximityRules.sight_scale(CameraState.raised)
 	var hidden: bool = player.get("is_hiding")
 	if brain.update(delta, global_position, player.global_position, hidden):
 		caught.emit()

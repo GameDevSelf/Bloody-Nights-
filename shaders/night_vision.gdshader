@@ -11,8 +11,21 @@ float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
 }
 
+// 0 clean, 1 heavy. Driven by how close a threat is (ProximityRules.glitch).
+uniform float glitch : hint_range(0.0, 1.0) = 0.0;
+
 void fragment() {
-	vec3 c = texture(screen_tex, SCREEN_UV).rgb;
+	vec2 uv = SCREEN_UV;
+	// Horizontal tearing: bands of rows slide sideways in short bursts.
+	float band = floor(uv.y * 24.0);
+	float burst = step(0.6, hash(vec2(band, floor(TIME * 9.0))));
+	uv.x += (hash(vec2(band, TIME)) - 0.5) * 0.08 * glitch * burst;
+	// Colour split grows with the glitch.
+	float split = 0.006 * glitch;
+	vec3 c = vec3(
+		texture(screen_tex, uv + vec2(split, 0.0)).r,
+		texture(screen_tex, uv).g,
+		texture(screen_tex, uv - vec2(split, 0.0)).b);
 	float l = dot(c, vec3(0.299, 0.587, 0.114));
 	l = pow(l, 0.7) * 1.7;
 	float n = hash(SCREEN_UV * vec2(1280.0, 720.0) + vec2(TIME * 31.0, TIME * 17.0));

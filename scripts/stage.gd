@@ -136,6 +136,10 @@ func _on_pick(index: int) -> void:
 func _physics_process(_delta: float) -> void:
 	if _finished or player == null:
 		return
+	var spots: Array = []
+	for t in threats:
+		spots.append(t.global_position)
+	CameraState.proximity = ProximityRules.value(ProximityRules.nearest(player.global_position, spots))
 	for pos in _pickups.duplicate():
 		if player.global_position.distance_to(pos) <= PICKUP_RANGE:
 			_pickups.erase(pos)

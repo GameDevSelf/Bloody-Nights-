@@ -24,6 +24,8 @@ var toggle_mode := true
 ## Sound effects and ambience on or off (pause menu).
 var sound_on := true
 var reduce_shake := false
+## 0..1 closeness of the nearest threat. Set by the stage, see ProximityRules.
+var proximity := 0.0
 
 
 func set_raised(value: bool) -> void:
@@ -43,6 +45,7 @@ func add_battery(amount: float) -> void:
 
 
 func reset(start_battery: float = BATTERY_MAX) -> void:
+	proximity = 0.0
 	set_raised(false)
 	battery = clampf(start_battery, 0.0, BATTERY_MAX)
 	battery_changed.emit(battery)
@@ -51,7 +54,7 @@ func reset(start_battery: float = BATTERY_MAX) -> void:
 func _process(delta: float) -> void:
 	if not raised:
 		return
-	battery = maxf(0.0, battery - DRAIN_PER_SEC * delta)
+	battery = maxf(0.0, battery - DRAIN_PER_SEC * ProximityRules.drain_multiplier(proximity) * delta)
 	battery_changed.emit(battery)
 	if battery <= 0.0:
 		set_raised(false)

@@ -105,4 +105,4 @@ Later: zoom, flash, dread meter, glitch effects, batteries as pickups.
 
 ## Open questions
 1. What is the default, hold or toggle?
-2. Which horror elements from the Outlast research (see the chat summary) go into the design? Dread meter is on hold until decided.
+2. Horror elements are now in [horror-systems.md](horror-systems.md). The dread meter is dropped unless playtests show the game is too easy.

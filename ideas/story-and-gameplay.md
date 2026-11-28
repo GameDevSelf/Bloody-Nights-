@@ -1,6 +1,6 @@
 # Story and Gameplay
 
-Status: **draft**. Items marked **[Proposed]** are suggestions, not decisions. Combines the photo loop (TOEM-style), the Persona 3 + Silent Hill look, the camcorder view, the Sultan Abdul Samad storyboard and the building's local folklore.
+Status: **draft**. Items marked **[Proposed]** are suggestions, not decisions. Decided so far: camcorder as a mode. Combines the photo loop (TOEM-style), the Persona 3 + Silent Hill look, the camcorder view, the Sultan Abdul Samad storyboard and the building's local folklore.
 
 ## Premise
 You are a freelance documentation photographer hired to photograph the Sultan Abdul Samad Building one evening for a heritage archive. The building has a hidden hour at **10:13 PM**, a repeating event from its past. Once you start photographing, you get pulled into it.
@@ -31,6 +31,7 @@ Four local urban legends about the building, supplied by the repo owner. They ar
 Explore, photograph, collect evidence, unlock the next area.
 
 ## Camera (see camera-pov.md)
+**Decided:** camcorder is a mode. Normal view keeps the Persona 3 + Silent Hill look. Raising the camera switches to a green night-vision viewfinder, and anomalies exist only there.
 - **Normal photo:** fills the assignment checklist.
 - **Camcorder mode:** shows anomalies, ghosts and evidence that the eye cannot see. Grainy green night-vision look.
 - **Battery** limits camcorder use **[Proposed]**. Batteries can be found in the building.

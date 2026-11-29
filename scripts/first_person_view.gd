@@ -26,6 +26,7 @@ var smooth_turn_speed: float = 22.0
 
 var _control: Control
 var _walls: Array[Rect2] = []
+var _active_walls: Array[Rect2] = []
 var _bounds: Rect2
 
 
@@ -110,6 +111,13 @@ func _draw_3d_scene() -> void:
 	var pos: Vector2 = player.global_position
 	var strip_w := vp_size.x / float(NUM_RAYS)
 
+	# Pre-cull walls outside of MAX_DEPTH radius to eliminate redundant intersection tests
+	_active_walls.clear()
+	var cull_rect := Rect2(pos.x - MAX_DEPTH, pos.y - MAX_DEPTH, MAX_DEPTH * 2.0, MAX_DEPTH * 2.0)
+	for w in _walls:
+		if cull_rect.intersects(w):
+			_active_walls.append(w)
+
 	# 2. 3D Raycasting Walls
 	var ray_distances: Array[float] = []
 	for i in NUM_RAYS:
@@ -148,7 +156,13 @@ func _draw_billboards(vp_size: Vector2, half_h: float, bob_offset: float, ray_di
 		# Threats
 		for t in stage.threats:
 			if is_instance_valid(t):
-				entities.append({"pos": t.global_position, "tex": Assets.get_tex("char_official" if t.kind == "official" else "char_worker"), "scale": 1.2})
+				var threat_tex_id := "char_official"
+				match t.kind:
+					"worker": threat_tex_id = "char_worker"
+					"night": threat_tex_id = "char_night"
+					"voices": threat_tex_id = "char_voices"
+					_: threat_tex_id = "char_official"
+				entities.append({"pos": t.global_position, "tex": Assets.get_tex(threat_tex_id), "scale": 1.25})
 		# Anomalies
 		for a in stage.anomalies:
 			if is_instance_valid(a):
@@ -193,7 +207,7 @@ func _draw_billboards(vp_size: Vector2, half_h: float, bob_offset: float, ray_di
 
 func _cast_ray(origin: Vector2, dir: Vector2) -> float:
 	var closest := MAX_DEPTH
-	for w in _walls:
+	for w in _active_walls:
 		var hit := _intersect_rect(origin, dir, w)
 		if hit > 0.0 and hit < closest:
 			closest = hit

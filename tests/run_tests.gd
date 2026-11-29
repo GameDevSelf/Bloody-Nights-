@@ -258,6 +258,24 @@ func _init() -> void:
 	_check("corridor stages have an aftermath", CorridorRules.STAGES.all(func(n): return not StoryRules.after_corridor(n).is_empty()))
 	_check("stages without a corridor have no aftermath", StoryRules.after_corridor(1).is_empty() and StoryRules.after_corridor(3).is_empty())
 
+	print("Assets & 3D Integration")
+	var key_assets := [
+		"char_player", "char_official", "char_worker", "char_night", "char_voices", "char_ghost",
+		"title_backdrop", "cutscene_intro", "sheet_foundation", "sheet_clock_tower", "sheet_tunnel_cells"
+	]
+	var assets_ok := true
+	for aid in key_assets:
+		var tex = Assets.get_tex(aid)
+		if tex == null:
+			assets_ok = false
+	_check("all authored key art and sprites load", assets_ok)
+
+	print("Config & Performance")
+	var config_mgr_cls = load("res://scripts/config_mgr.gd")
+	var cfg = config_mgr_cls.load_config()
+	_check("config loads graphics defaults", cfg.has("graphics") and cfg["graphics"].get("fps_limit", 0) == 60)
+	_check("engine max_fps applied", Engine.max_fps == 60)
+
 	cs.free()
 	ev.free()
 	print("\n%d checks, %d failed" % [_checks, _failures])

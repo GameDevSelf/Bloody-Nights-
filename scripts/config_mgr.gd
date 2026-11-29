@@ -1,3 +1,4 @@
+class_name ConfigMgr
 extends RefCounted
 ## Persistent configuration manager (Persona 3 / Silent Hill style).
 ## Saves/loads to user://config.cfg: Game System, Sound, Graphics, Display, Keybinds.
@@ -80,13 +81,21 @@ static func set_val(section: String, key: String, val) -> void:
 
 
 static func _apply_to_engine() -> void:
-	CameraState.toggle_mode = get_val("system", "toggle_mode", true)
-	CameraState.reduce_shake = get_val("system", "reduce_shake", false)
-	CameraState.sound_on = not get_val("sound", "mute", false)
-	var se: int = get_val("sound", "se_volume", 90)
-	var master: int = get_val("sound", "master_volume", 100)
-	if AudioServer.get_bus_count() > 0:
-		if CameraState.sound_on:
-			AudioServer.set_bus_volume_db(0, linear_to_db(float(master) / 100.0))
-		else:
-			AudioServer.set_bus_volume_db(0, -80.0)
+	var cs_tree = Engine.get_main_loop()
+	if cs_tree and cs_tree.root and cs_tree.root.has_node("CameraState"):
+		var cs = cs_tree.root.get_node("CameraState")
+		cs.toggle_mode = get_val("system", "toggle_mode", true)
+		cs.reduce_shake = get_val("system", "reduce_shake", false)
+		cs.sound_on = not get_val("sound", "mute", false)
+		var master: int = get_val("sound", "master_volume", 100)
+		if AudioServer.get_bus_count() > 0:
+			if cs.sound_on:
+				AudioServer.set_bus_volume_db(0, linear_to_db(float(master) / 100.0))
+			else:
+				AudioServer.set_bus_volume_db(0, -80.0)
+
+	# Engine performance optimizations
+	var fps_lim: int = get_val("graphics", "fps_limit", 60)
+	Engine.max_fps = fps_lim
+	var vsync: bool = get_val("display", "vsync", true)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)

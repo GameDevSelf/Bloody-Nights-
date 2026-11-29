@@ -14,57 +14,57 @@ const LORE_DATABASE := {
 	"crew_photo": {
 		"title": "FOUNDATION CREW PHOTOGRAPH",
 		"lore": "An official 1974 photograph of the ground-breaking ceremony.\nEight men stand beside the cornerstone. Under closer inspection, the negative reveals a ninth silhouette buried behind the foundation forms.",
-		"tex": "item_photo"
+		"tex": "sheet_foundation"
 	},
 	"capsule": {
 		"title": "SEALED TIME CAPSULE",
 		"lore": "A bronze memorial capsule meant to be opened fifty years later.\nThe lead seal has been warped and scratched from the inside out.",
-		"tex": "item_capsule"
+		"tex": "sheet_foundation"
 	},
 	"original_photo": {
 		"title": "RECREATED ORIGINAL PHOTOGRAPH",
 		"lore": "Re-photographed at the exact historic azimuth.\nThe spectral figure aligns precisely with the cornerstone records.",
-		"tex": "item_photo"
+		"tex": "sheet_foundation"
 	},
 	"torn_log": {
 		"title": "TORN CLOCK TOWER LOG",
 		"lore": "A maintenance ledger from October 13th.\nThe bottom half of the log sheet was violently sheared off with industrial shears.",
-		"tex": "anomaly_note"
+		"tex": "sheet_clock_tower"
 	},
 	"clock_mechanism": {
 		"title": "STOPPED CLOCK MECHANISM",
 		"lore": "A heavy bronze escapement gear jammed with carbonized hair and cloth.\nIt ceased ticking at precisely 10:13 PM.",
-		"tex": "item_mechanism"
+		"tex": "sheet_clock_tower"
 	},
 	"night_worker_belongings": {
 		"title": "NIGHT WORKER'S BELONGINGS",
 		"lore": "A worker's ID badge, an unlit kerosene lamp, and a steel pipe.\nThe shift records claim this man never clocked in.",
-		"tex": "item_pipe"
+		"tex": "sheet_clock_tower"
 	},
 	"verdict_recording": {
 		"title": "TUNNEL VERDICT RECORDING",
 		"lore": "A magnetic cassette tape recovered from the basement holding tunnel.\nWhispering voices plead against an impending concrete pour.",
-		"tex": "item_recording"
+		"tex": "sheet_tunnel_cells"
 	},
 	"cell_register": {
 		"title": "HOLDING CELL REGISTER",
 		"lore": "Names and registry numbers have been systematically redacted using heavy industrial ink.\nOnly date markers remain.",
-		"tex": "item_signature"
+		"tex": "sheet_tunnel_cells"
 	},
 	"official_signature": {
 		"title": "OFFICIAL'S VERMILION SEAL",
 		"lore": "The government authorization order bearing the superintendent's crimson inkan seal.\nIt authorized the sealing of the lower foundation levels.",
-		"tex": "item_signature"
+		"tex": "sheet_tunnel_cells"
 	},
 	"comb": {
 		"title": "CRIMSON CEREMONIAL COMB",
 		"lore": "A traditional tortoiseshell comb lacquered in deep vermilion.\nIt smells faintly of river mud and incense.",
-		"tex": "item_comb"
+		"tex": "sheet_props"
 	},
 	"toolkit": {
 		"title": "MAINTENANCE TOOLKIT",
 		"lore": "An oxidized steel toolbox containing heavy wrenches, pliers, and a rusted latch key.",
-		"tex": "item_toolkit"
+		"tex": "sheet_props"
 	},
 	"omamori": {
 		"title": "PROTECTIVE OMAMORI TALISMAN",

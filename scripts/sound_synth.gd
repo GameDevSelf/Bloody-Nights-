@@ -118,6 +118,19 @@ static func door() -> PackedByteArray:
 	return _pack(buf)
 
 
+## Clock tower bell chime (10:13 PM anomaly toll)
+static func bell() -> PackedByteArray:
+	var buf := []
+	for i in _samples(2.0):
+		var t := float(i) / RATE
+		var s := sin(TAU * 130.8 * t) * exp(-t * 1.5) * 0.55 \
+			+ sin(TAU * 261.6 * t) * exp(-t * 2.2) * 0.3 \
+			+ sin(TAU * 392.0 * t) * exp(-t * 3.5) * 0.15 \
+			+ sin(TAU * 523.2 * t) * exp(-t * 4.8) * 0.08
+		buf.append(s * 0.75)
+	return _pack(buf)
+
+
 ## One second, loopable: two thumps. Frequencies give whole cycles so the loop has no click.
 static func heartbeat() -> PackedByteArray:
 	var buf := []
@@ -127,6 +140,17 @@ static func heartbeat() -> PackedByteArray:
 		var u := t - 0.28
 		var b := sin(TAU * 50.0 * t) * exp(-u * 20.0) * 0.8 if u > 0.0 else 0.0
 		buf.append((a + b) * 0.9)
+	return _pack(buf)
+
+
+## Radio static hiss: Silent Hill proximity alert.
+static func radio_static(seconds: float = 0.5) -> PackedByteArray:
+	var r := _rng()
+	var buf := []
+	for i in _samples(seconds):
+		var t := float(i) / RATE
+		var n := _noise(r) * (0.6 + 0.4 * sin(TAU * 12.0 * t))
+		buf.append(n * 0.4)
 	return _pack(buf)
 
 

@@ -50,7 +50,10 @@ func _ready() -> void:
 	add_child(dialogue)
 	_setup_subsystems()
 	CameraState.photo_taken.connect(_on_photo_stat)
-	_show_p3_title()
+	screens.start_requested.connect(func() -> void:
+		start_new_game()
+	)
+	screens.show_title()
 
 
 func _setup_subsystems() -> void:
@@ -137,7 +140,6 @@ func _on_evidence_item_collected(found: int, total: int) -> void:
 			item_inspection.inspect_item(last_id)
 
 
-
 func _on_photo_stat(hit: bool) -> void:
 	if mode == Mode.PLAYING or mode == Mode.CORRIDOR:
 		stats.hits += 1 if hit else 0
@@ -187,8 +189,14 @@ func start_new_game() -> void:
 	Evidence.reset()
 	CameraState.reset()
 	stats = RankRules.new_stats()
-	load_stage(1)
-	_tell(StoryRules.intro(1))
+	if story_enabled:
+		screens.play_prologue(func() -> void:
+			load_stage(1)
+			_tell(StoryRules.intro(1))
+		)
+	else:
+		load_stage(1)
+		_tell(StoryRules.intro(1))
 
 
 ## After the Sealed ending: stage 6 again, evidence kept, battery and threats reset.

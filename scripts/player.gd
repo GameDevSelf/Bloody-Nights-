@@ -80,3 +80,8 @@ func _physics_process(delta: float) -> void:
 			_sprite.offset.y = -18 + sin(Time.get_ticks_msec() * 0.015) * 2.0
 	elif _sprite:
 		_sprite.offset.y = -18.0
+
+
+func _draw() -> void:
+	# In first-person view mode, player body is not drawn on screen
+	pass

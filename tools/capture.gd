@@ -51,6 +51,10 @@ func _ready() -> void:
 			main.dialogue.play(StoryRules.intro(4))
 			main.dialogue.advance()
 			main.dialogue._text.visible_characters = 999
+		"prologue":
+			main.screens.play_prologue(func() -> void: pass)
+			main.screens._advance_prologue_step()
+			main.screens._advance_prologue_step()
 		"puzzle":
 			player.global_position = Vector2(560, 120)
 			CameraState.set_raised(true)

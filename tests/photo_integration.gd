@@ -16,6 +16,7 @@ func _check(name: String, cond: bool) -> void:
 
 func _frames(n: int) -> void:
 	for i in n:
+		await get_tree().process_frame
 		await get_tree().physics_frame
 
 

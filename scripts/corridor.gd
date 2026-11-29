@@ -33,6 +33,13 @@ var _bob := 0.0
 var _clock := 0.0
 var _trauma := 0.0
 var _vignette: GradientTexture2D
+## Royal portraits on the dark-wood wall slabs. Index 0 king, 1 queen.
+var _portraits: Array = []
+var _tex_wall: Texture2D
+var _tex_floor: Texture2D
+var _tex_armour: Texture2D
+var _tex_vase: Texture2D
+var _tex_palace_end: Texture2D
 
 
 func setup(stage: int) -> void:
@@ -47,6 +54,13 @@ func _ready() -> void:
 	_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_view.draw.connect(_draw_view)
 	add_child(_view)
+	for path in ["res://assets/portrait_king_s.png", "res://assets/portrait_queen_s.png"]:
+		_portraits.append(load(path))
+	_tex_wall = load("res://assets/3d/wall_brick.png")
+	_tex_floor = load("res://assets/3d/floor_marble.png")
+	_tex_armour = load("res://assets/armour_s_trans.png")
+	_tex_vase = load("res://assets/vase_s_trans.png")
+	_tex_palace_end = load("res://assets/palace_hall.png")
 	var g := Gradient.new()
 	g.offsets = PackedFloat32Array([0.35, 1.0])
 	g.colors = PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0.92)])
@@ -260,39 +274,133 @@ func _draw_hall(pj: Callable) -> void:
 		d0 = maxf(d0, NEAR)
 		var e := _glow_at(float(k) + 0.5)
 		var dm := (d0 + d1) / 2.0
-		# Tatami floor.
-		var fc := Color(0.38, 0.34, 0.22) if k % 2 == 0 else Color(0.32, 0.29, 0.19)
-		_quad(pj, [Vector3(-HALF_W, 0, d0), Vector3(HALF_W, 0, d0), Vector3(HALF_W, 0, d1), Vector3(-HALF_W, 0, d1)], _shade(fc, dm, e))
-		# Dark wood ceiling.
-		_quad(pj, [Vector3(-HALF_W, CEIL, d0), Vector3(HALF_W, CEIL, d0), Vector3(HALF_W, CEIL, d1), Vector3(-HALF_W, CEIL, d1)], _shade(Color(0.13, 0.09, 0.07), dm, e))
+
+		# Photorealistic blood-splattered marble floor
+		var floor_col := _shade(Color(1.0, 1.0, 1.0), dm, e)
+		var floor_poly := PackedVector2Array([
+			pj.call(-HALF_W, 0, d0), pj.call(HALF_W, 0, d0),
+			pj.call(HALF_W, 0, d1), pj.call(-HALF_W, 0, d1)
+		])
+		var floor_uvs := PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
+		if _tex_floor:
+			_view.draw_polygon(floor_poly, PackedColorArray([floor_col, floor_col, floor_col, floor_col]), floor_uvs, _tex_floor)
+		else:
+			_view.draw_colored_polygon(floor_poly, _shade(Color(0.35, 0.35, 0.35), dm, e))
+
+		# Dark grand colonial palace vaulted ceiling
+		_quad(pj, [Vector3(-HALF_W, CEIL, d0), Vector3(HALF_W, CEIL, d0), Vector3(HALF_W, CEIL, d1), Vector3(-HALF_W, CEIL, d1)], _shade(Color(0.08, 0.05, 0.04), dm, e))
+
+		# Left and Right Peeling Plaster & Red-Brick Palace Walls
 		for side in [-1.0, 1.0]:
-			var paper := k % 2 == 0
-			var wc := Color(0.62, 0.56, 0.44) if paper else Color(0.24, 0.15, 0.1)
 			var X: float = side * HALF_W
-			_quad(pj, [Vector3(X, 0, d0), Vector3(X, CEIL, d0), Vector3(X, CEIL, d1), Vector3(X, 0, d1)], _shade(wc, dm, e))
-			if paper:
-				# Shoji lattice.
-				var lc := _shade(Color(0.2, 0.12, 0.07), dm, e)
-				for yy in [0.6, 1.2, 1.8, 2.4]:
-					_view.draw_line(pj.call(X, yy, d0), pj.call(X, yy, d1), lc, 2.0)
-				_view.draw_line(pj.call(X, 0, (d0 + d1) / 2.0), pj.call(X, CEIL, (d0 + d1) / 2.0), lc, 2.0)
-		# Posts and beams at every slab boundary.
-		var bc := _shade(Color(0.1, 0.06, 0.04), dm, e)
+			var wall_col := _shade(Color(1.0, 1.0, 1.0), dm, e)
+			var wall_poly := PackedVector2Array([
+				pj.call(X, 0, d0), pj.call(X, CEIL, d0),
+				pj.call(X, CEIL, d1), pj.call(X, 0, d1)
+			])
+			var wall_uvs := PackedVector2Array([Vector2(0, 1), Vector2(0, 0), Vector2(1, 0), Vector2(1, 1)])
+			if _tex_wall:
+				_view.draw_polygon(wall_poly, PackedColorArray([wall_col, wall_col, wall_col, wall_col]), wall_uvs, _tex_wall)
+			else:
+				_quad(pj, [Vector3(X, 0, d0), Vector3(X, CEIL, d0), Vector3(X, CEIL, d1), Vector3(X, 0, d1)], _shade(Color(0.24, 0.15, 0.1), dm, e))
+
+		# Posts and arch beams at every slab boundary
+		var bc := _shade(Color(0.12, 0.08, 0.05), dm, e)
 		_view.draw_line(pj.call(-HALF_W, 0, d0), pj.call(-HALF_W, CEIL, d0), bc, 4.0)
 		_view.draw_line(pj.call(HALF_W, 0, d0), pj.call(HALF_W, CEIL, d0), bc, 4.0)
 		_view.draw_line(pj.call(-HALF_W, CEIL, d0), pj.call(HALF_W, CEIL, d0), bc, 4.0)
+
+		# Kings and queens watch from the dark walls, one wall at a time.
+		if k % 2 == 1:
+			var side := -1.0 if (k / 2) % 2 == 0 else 1.0
+			_draw_portrait(pj, k, side, d0, d1, dm, e)
+
+
+## A framed portrait flat on a side wall. Alternates king and queen. Blood runs from the frame,
+## and the closer you get the more the eyes seem to glow.
+func _draw_portrait(pj: Callable, k: int, side: float, d0: float, d1: float, dm: float, e: float) -> void:
+	if _portraits.is_empty():
+		return
+	var tex: Texture2D = _portraits[(k / 2) % 2]
+	var X: float = side * (HALF_W - 0.01)
+	var pad := 0.12
+	var a := d0 + pad
+	var b := d1 - pad
+	if b - a < 0.05:
+		return
+	var y0 := 0.85
+	var y1 := 2.15
+	var quad := func(ya: float, yb: float, da: float, db: float) -> PackedVector2Array:
+		return PackedVector2Array([pj.call(X, yb, da), pj.call(X, yb, db), pj.call(X, ya, db), pj.call(X, ya, da)])
+	# Wooden frame slightly larger than the canvas.
+	_view.draw_colored_polygon(quad.call(y0 - 0.06, y1 + 0.06, a - 0.05, b + 0.05), _shade(Color(0.32, 0.22, 0.1), dm, e))
+	# Near edge is screen-left on the left wall, far edge is screen-left on the right wall.
+	var u0 := 0.0 if side < 0.0 else 1.0
+	var u1 := 1.0 - u0
+	var uvs := PackedVector2Array([Vector2(u0, 0), Vector2(u1, 0), Vector2(u1, 1), Vector2(u0, 1)])
+	var pts: PackedVector2Array = quad.call(y0, y1, a, b)
+	var col := _shade(Color(1.1, 1.0, 0.95), dm, e)
+	_view.draw_polygon(pts, PackedColorArray([col, col, col, col]), uvs, tex)
+	# Blood runs down the wall from the bottom of the frame.
+	var drip := _shade(Color(0.45, 0.02, 0.02), dm, e)
+	for i in 3:
+		var dd := lerpf(a, b, 0.2 + 0.3 * i)
+		_view.draw_line(pj.call(X, y0 - 0.06, dd), pj.call(X, y0 - 0.06 - 0.25 - 0.15 * float(i % 2), dd), drip, 3.0)
+	# Red eyes wake as you pass, same trigger style as the armour.
+	var near := clampf(1.0 - absf(dm) / 5.0, 0.0, 1.0)
+	if near > 0.2 and dm > 0.4:
+		var eye := Color(1.0, 0.1, 0.05, near * (0.5 + 0.5 * sin(_clock * 6.0 + float(k))))
+		var mid := (a + b) * 0.5
+		var r := maxf(_view.size.y * 0.9 / maxf(dm, 0.1) * 0.012, 1.5)
+		_view.draw_circle(pj.call(X, 1.62, mid - 0.11), r, eye)
+		_view.draw_circle(pj.call(X, 1.62, mid + 0.11), r, eye)
 
 
 func _draw_end(pj: Callable, f: float) -> void:
 	var d := CorridorRules.END_Z - z
 	if d < NEAR or d > VIEW + 1:
 		return
-	_quad(pj, [Vector3(-HALF_W, 0, d), Vector3(-HALF_W, CEIL, d), Vector3(HALF_W, CEIL, d), Vector3(HALF_W, 0, d)], _shade(Color(0.2, 0.05, 0.05), d))
+
+	# End wall with deep Sultan Abdul Samad grand clock tower perspective
+	var pts := PackedVector2Array([
+		pj.call(-HALF_W, CEIL, d), pj.call(HALF_W, CEIL, d),
+		pj.call(HALF_W, 0, d), pj.call(-HALF_W, 0, d)
+	])
+	var uvs := PackedVector2Array([Vector2(0.2, 0.1), Vector2(0.8, 0.1), Vector2(0.8, 0.9), Vector2(0.2, 0.9)])
+	var end_col := _shade(Color(0.85, 0.85, 0.9), d)
+	if _tex_palace_end:
+		_view.draw_polygon(pts, PackedColorArray([end_col, end_col, end_col, end_col]), uvs, _tex_palace_end)
+	else:
+		_quad(pj, [Vector3(-HALF_W, 0, d), Vector3(-HALF_W, CEIL, d), Vector3(HALF_W, CEIL, d), Vector3(HALF_W, 0, d)], _shade(Color(0.2, 0.05, 0.05), d))
 	var c: Vector2 = pj.call(0.0, 1.5, d)
 	_view.draw_line(c - Vector2(0, f / d * 1.5), c + Vector2(0, f / d * 1.5), _shade(Color(0.05, 0.02, 0.02), d), 3.0)
 
 
 func _draw_armour(pj: Callable, f: float, xx: float, d: float, a: float, lean: float, override: float = -1.0) -> void:
+	if _tex_armour:
+		var w := 0.95
+		var h := 2.05
+		var x0 := xx - w / 2.0 + lean * 0.2
+		var x1 := xx + w / 2.0 + lean * 0.2
+		var pts := PackedVector2Array([
+			pj.call(x0, h, d), pj.call(x1, h, d),
+			pj.call(x1, 0.0, d), pj.call(x0, 0.0, d)
+		])
+		var uvs := PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
+		var col := _shade(Color(1.1, 1.05, 1.0), d, 1.0)
+		if override >= 0.0:
+			col = Color(1.1, 1.05, 1.0) * override
+			col.a = 1.0
+		_view.draw_polygon(pts, PackedColorArray([col, col, col, col]), uvs, _tex_armour)
+
+		# Menacing glowing eyes that burn bright when alerted
+		var eye_col := Color(1.0, 0.1, 0.05, clampf(0.4 + a * 0.6, 0.0, 1.0))
+		var eye_y := 1.72
+		var eye_r := maxf(f / d * 0.024, 2.0)
+		_view.draw_circle(pj.call(xx - 0.055 + lean * 0.1, eye_y, d), eye_r, eye_col)
+		_view.draw_circle(pj.call(xx + 0.055 + lean * 0.1, eye_y, d), eye_r, eye_col)
+		return
+
 	var steel := _shade(Color(0.38, 0.4, 0.44), d)
 	var trim := _shade(Color(0.45, 0.08, 0.06), d)
 	if override >= 0.0:
@@ -339,6 +447,21 @@ func _draw_vase(pj: Callable, f: float, p: Dictionary, d: float) -> void:
 			var s := f / maxf(dd, 0.1) * 0.05
 			_view.draw_colored_polygon(PackedVector2Array([q, q + Vector2(s, -s * 0.6), q + Vector2(s * 0.3, s * 0.4)]), _shade(Color(0.75, 0.8, 0.88), dd))
 		return
+
+	if _tex_vase:
+		if a > 0.0 and a < 1.0:
+			xx += sin(_clock * 22.0) * 0.03
+		var vw := 0.65
+		var vh := 1.2
+		var pts := PackedVector2Array([
+			pj.call(xx - vw / 2.0, vh, d), pj.call(xx + vw / 2.0, vh, d),
+			pj.call(xx + vw / 2.0, 0.0, d), pj.call(xx - vw / 2.0, 0.0, d)
+		])
+		var uvs := PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
+		var vcol := _shade(Color(1.0, 1.0, 1.0), d, 1.0)
+		_view.draw_polygon(pts, PackedColorArray([vcol, vcol, vcol, vcol]), uvs, _tex_vase)
+		return
+
 	if a > 0.0 and a < 1.0:
 		xx += sin(_clock * 22.0) * 0.03
 	var prof := [[0.0, 0.12], [0.12, 0.2], [0.4, 0.27], [0.65, 0.2], [0.82, 0.1], [0.9, 0.12], [0.95, 0.13]]

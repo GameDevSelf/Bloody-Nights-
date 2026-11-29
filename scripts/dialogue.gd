@@ -14,6 +14,8 @@ var _name: Label
 var _text: Label
 var _hint: Label
 var _band: ColorRect
+var _p3_date: Label
+var _p3_moon: Label
 var open := false
 
 
@@ -26,6 +28,38 @@ func _ready() -> void:
 	_band.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_band.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_band)
+
+	# Persona 3 Dark Hour calendar / moon HUD element
+	var p3_hud := PanelContainer.new()
+	p3_hud.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	p3_hud.offset_left = -260.0
+	p3_hud.offset_top = 28.0
+	p3_hud.offset_right = -28.0
+	p3_hud.offset_bottom = 90.0
+	var p3_st := StyleBoxFlat.new()
+	p3_st.bg_color = Color(0.02, 0.08, 0.22, 0.92)
+	p3_st.border_color = Color(0.2, 0.95, 0.45)
+	p3_st.set_border_width_all(2)
+	p3_st.skew = Vector2(-0.12, 0.0)
+	p3_st.set_content_margin_all(8)
+	p3_hud.add_theme_stylebox_override("panel", p3_st)
+	add_child(p3_hud)
+
+	var p3_vbox := VBoxContainer.new()
+	p3_hud.add_child(p3_vbox)
+
+	_p3_date = Label.new()
+	_p3_date.text = "10/13 [DARK HOUR]"
+	_p3_date.add_theme_font_size_override("font_size", 16)
+	_p3_date.add_theme_color_override("font_color", Color(0.35, 1.0, 0.55))
+	p3_vbox.add_child(_p3_date)
+
+	_p3_moon = Label.new()
+	_p3_moon.text = "FULL MOON  22:13 PM"
+	_p3_moon.add_theme_font_size_override("font_size", 13)
+	_p3_moon.add_theme_color_override("font_color", Color(0.85, 0.95, 1.0))
+	p3_vbox.add_child(_p3_moon)
+
 	_box = PanelContainer.new()
 	_box.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	_box.offset_left = 80.0

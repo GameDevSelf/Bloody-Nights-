@@ -192,10 +192,16 @@ func start_new_game() -> void:
 	if story_enabled:
 		screens.play_prologue(func() -> void:
 			load_stage(1)
+			CameraState.sound.emit("bell")
+			CameraState.sound.emit("static")
+			CameraState.impact.emit(0.35)
 			_tell(StoryRules.intro(1))
 		)
 	else:
 		load_stage(1)
+		CameraState.sound.emit("bell")
+		CameraState.sound.emit("static")
+		CameraState.impact.emit(0.35)
 		_tell(StoryRules.intro(1))
 
 

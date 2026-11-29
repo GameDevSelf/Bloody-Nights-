@@ -339,12 +339,14 @@ func _draw_first_person_view() -> void:
 		if a >= 1.0 and not p.fired:
 			p.fired = true
 			if p.kind == "armour":
-				CameraState.impact.emit(0.2)
+				CameraState.impact.emit(0.45)
 				CameraState.sound.emit("creak")
+				CameraState.sound.emit("static")
 			elif p.kind == "vase":
 				p.broke = _clock
-				CameraState.impact.emit(0.35)
+				CameraState.impact.emit(0.55)
 				CameraState.sound.emit("glass")
+				CameraState.sound.emit("stinger")
 		if p.kind == "armour" and _tex_armour:
 			_draw_stage_armour(pj, f, p.side * 0.9, d, a)
 		elif p.kind == "vase" and _tex_vase:

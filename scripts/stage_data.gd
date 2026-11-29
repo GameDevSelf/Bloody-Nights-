@@ -31,9 +31,9 @@ static func get_stage(n: int) -> Dictionary:
 	match n:
 		1:
 			return {
-				"title": "STAGE 1: COURTYARD", "subtitle": "Dusk. You were hired to photograph the building.",
+				"title": "STAGE 1: LOCKED PERIMETER", "subtitle": "10:13 PM. Gates chained. The clock stopped. You are not alone.",
 				"bounds": Rect2(0, 0, 1000, 600), "start": Vector2(80, 300), "finale": false,
-				"zones": [_z(Rect2(0, 0, 1000, 600), 0, Color(0.16, 0.19, 0.2), "COURTYARD")],
+				"zones": [_z(Rect2(0, 0, 1000, 600), 1, Color(0.08, 0.09, 0.12), "DESECRATED COURTYARD // LOCKED PERIMETER")],
 				"walls": [Rect2(430, 250, 140, 100)],
 				"exit": Rect2(930, 250, 60, 100), "exit_label": "MAIN HALL",
 				"hints": [
@@ -42,9 +42,10 @@ static func get_stage(n: int) -> Dictionary:
 					{"pos": Vector2(40, 450), "text": "Some things exist only on the camcorder."},
 				],
 				"anomalies": [
-					_a(Vector2(250, 120), "note", {"note": "SECURITY LOG: Closing at nine. Do not stay past ten. The clock tower is not to be entered after dark. - Caretaker"}),
-					_a(Vector2(700, 150), "figure", {"harmless": true, "note": "Nobody is standing there. The frame says otherwise."}),
+					_a(Vector2(250, 120), "note", {"note": "BLOOD-SOAKED LOG: 22:13 — The cornerstone is weeping. Workers sealed alive inside mortar. God forgive us. - Caretaker"}),
+					_a(Vector2(700, 150), "figure", {"harmless": true, "note": "A tall hollow silhouette staring directly through the viewfinder. It has no eyes."}),
 				],
+				"cold": [{"pos": Vector2(700, 150), "radius": 150.0}],
 				"hiding": [Vector2(80, 540)],
 				"pickups": [Vector2(300, 480)],
 				"threats": [],

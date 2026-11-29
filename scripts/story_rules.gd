@@ -14,11 +14,12 @@ static func intro(stage: int) -> Array:
 	match stage:
 		1:
 			return [
-				[ARCHIVIST, "You made it. Good. The building is closed to the public. The owner wants every room photographed before the demolition."],
-				[YOU, "The record says nothing happened here."],
-				[ARCHIVIST, "The record says a lot of things. Take the camcorder. Some of what you photograph will not be in the room."],
-				[YOU, "Only on the camcorder. Got it."],
-				[ARCHIVIST, "And if something looks back at you, do not fight it. Hide. Run."],
+				[ARCHIVIST, "Listen to me very carefully. The iron perimeter gates were just chained from the outside. You are locked in."],
+				[YOU, "What was that metallic groan? The clock tower bell just chimed on its own."],
+				[ARCHIVIST, "It is 10:13 PM. Modern time just ceased. The palace has reshaped itself around you."],
+				[VOICE, "...we are buried inside the cornerstone..."],
+				[YOU, "There is freezing breath against my neck. Nobody is standing there."],
+				[ARCHIVIST, "Raise the camcorder immediately. If it looks directly into your lens... do not scream. Run."],
 			]
 		2:
 			return [

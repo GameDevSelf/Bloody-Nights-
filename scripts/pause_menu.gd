@@ -36,11 +36,32 @@ func _ready() -> void:
 	title.add_theme_color_override("font_color", Color(0.75, 0.12, 0.12))
 	box.add_child(title)
 	_resume = _button(box, "Resume", close)
+	_button(box, "Save Game", _open_save)
+	_button(box, "Load Game", _open_load)
+	_button(box, "System Config", _open_config)
 	_mode_btn = _button(box, "", _toggle_mode)
 	_shake_btn = _button(box, "", _toggle_shake)
 	_sound_btn = _button(box, "", _toggle_sound)
 	_title_btn = _button(box, "Quit to title", _quit_to_title)
 	_refresh()
+
+
+func _open_save() -> void:
+	var main := get_parent()
+	if main and main.get("save_screen"):
+		main.save_screen.open_save_screen()
+
+
+func _open_load() -> void:
+	var main := get_parent()
+	if main and main.get("save_screen"):
+		main.save_screen.open_load_screen()
+
+
+func _open_config() -> void:
+	var main := get_parent()
+	if main and main.get("settings_menu"):
+		main.settings_menu.open_menu()
 
 
 func _button(parent: Control, text: String, cb: Callable) -> Button:

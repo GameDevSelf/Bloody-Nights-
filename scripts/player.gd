@@ -6,6 +6,7 @@ const NOISE_INTERVAL := 0.4
 const HIDE_RANGE := 28.0
 
 var is_hiding := false
+var view_angle: float = 0.0
 var _noise_timer := 0.0
 var _sprite: Sprite2D
 var _facing := 1.0
@@ -57,16 +58,20 @@ func set_hidden(value: bool) -> void:
 
 func _physics_process(delta: float) -> void:
 	if is_hiding:
+		velocity = Vector2.ZERO
 		return
-	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var raw_input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var running := Input.is_action_pressed("run")
-	velocity = dir * Movement.speed(running, CameraState.raised)
+	var move_dir := Movement.view_relative_dir(raw_input, view_angle)
+	var max_spd := Movement.speed(running, CameraState.raised)
+	var target_velocity := move_dir * max_spd
+	velocity = Movement.smooth_velocity(velocity, target_velocity, delta)
 	move_and_slide()
-	if dir.x != 0.0:
-		_facing = signf(dir.x)
+	if move_dir.x != 0.0:
+		_facing = signf(move_dir.x)
 		if _sprite:
 			_sprite.scale.x = _facing
-	if dir != Vector2.ZERO:
+	if velocity.length() > 5.0:
 		_noise_timer -= delta
 		if _noise_timer <= 0.0:
 			_noise_timer = NOISE_INTERVAL

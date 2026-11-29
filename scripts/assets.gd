@@ -35,6 +35,15 @@ static func get_tex(id: String) -> Texture2D:
 		"anomaly_note": img = _gen_note_sprite()
 		"anomaly_object": img = _gen_object_sprite()
 		"anomaly_frame": img = _gen_frame_sprite()
+		"item_comb": img = _gen_comb_art()
+		"item_toolkit": img = _gen_toolkit_art()
+		"item_pipe": img = _gen_pipe_art()
+		"item_omamori": img = _gen_omamori_art()
+		"item_capsule": img = _gen_capsule_art()
+		"item_mechanism": img = _gen_mechanism_art()
+		"item_recording": img = _gen_recording_art()
+		"item_photo": img = _gen_photo_art()
+		"item_signature": img = _gen_signature_art()
 		_:
 			img = Image.create(16, 16, false, Image.FORMAT_RGBA8)
 			img.fill(Color(1, 0, 1, 1))
@@ -532,3 +541,213 @@ static func _gen_frame_sprite() -> Image:
 			if c.a > 0.0:
 				img.set_pixel(x, y, c)
 	return img
+
+
+# --- 5. Silent Hill High-Res Item Inspection Art (64x64) ---
+
+static func _gen_comb_art() -> Image:
+	var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	var lacquer := Color(0.72, 0.12, 0.14)
+	var gold := Color(0.85, 0.72, 0.35)
+	for y in 64:
+		for x in 64:
+			var dx: float = (x - 32) / 24.0
+			var dy: float = (y - 32) / 18.0
+			var c := Color(0, 0, 0, 0)
+			# Semi-circular crest of traditional comb
+			if (dx * dx + dy * dy) <= 1.0 and y <= 32:
+				c = lacquer
+				if y < 22 and (x % 6 == 0 or y % 4 == 0):
+					c = gold # Inlaid cherry blossom or crest
+				elif absf(dx) > 0.75 or y == 32:
+					c = lacquer.darkened(0.3)
+			# Comb teeth extending down
+			elif y > 32 and y < 52 and absf(x - 32) < 22:
+				if x % 3 != 0:
+					c = Color(0.22, 0.18, 0.14) # Tortoiseshell / wood teeth
+					if y > 48:
+						c = c.lightened(0.2)
+			if c.a > 0.0:
+				img.set_pixel(x, y, c)
+	return img
+
+
+static func _gen_toolkit_art() -> Image:
+	var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	var steel := Color(0.35, 0.38, 0.42)
+	var rust := Color(0.55, 0.28, 0.18)
+	for y in 64:
+		for x in 64:
+			var c := Color(0, 0, 0, 0)
+			# Box body
+			if x in range(12, 52) and y in range(24, 52):
+				var n := _noise(x, y, 712) * 0.25
+				c = steel if n > 0.1 else rust
+				if x in [12, 51] or y in [24, 51]:
+					c = Color(0.12, 0.12, 0.14)
+				elif y in [34, 35]: # Latch divide
+					c = Color(0.8, 0.75, 0.3) if absf(x - 32) < 4 else Color(0.1, 0.1, 0.1)
+			# Top Handle
+			elif y in range(16, 24) and absf(x - 32) < 10 and absf(x - 32) > 6:
+				c = Color(0.2, 0.22, 0.24)
+			elif y in range(16, 19) and absf(x - 32) <= 7:
+				c = Color(0.2, 0.22, 0.24)
+			if c.a > 0.0:
+				img.set_pixel(x, y, c)
+	return img
+
+
+static func _gen_pipe_art() -> Image:
+	var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	var iron := Color(0.42, 0.44, 0.46)
+	var blood_rust := Color(0.60, 0.18, 0.12)
+	for y in 64:
+		for x in 64:
+			var c := Color(0, 0, 0, 0)
+			# Diagonal heavy pipe
+			var dist: float = absf((x - 12) - (52 - y))
+			if dist < 6.0 and x in range(10, 54) and y in range(10, 54):
+				var n := _noise(x, y, 888) * 0.3
+				c = iron if n > 0.12 else blood_rust
+				if dist > 4.5:
+					c = c.darkened(0.4)
+				elif dist < 1.5:
+					c = c.lightened(0.2)
+			if c.a > 0.0:
+				img.set_pixel(x, y, c)
+	return img
+
+
+static func _gen_omamori_art() -> Image:
+	var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	var silk := Color(0.20, 0.35, 0.65) # Navy blue amulet silk
+	var gold_knot := Color(0.90, 0.78, 0.30)
+	for y in 64:
+		for x in 64:
+			var c := Color(0, 0, 0, 0)
+			# Hexagonal amulet bag
+			if y in range(20, 52) and absf(x - 32) < 16:
+				if y < 28 and absf(x - 32) > (y - 20) * 1.8:
+					pass # Slanted top shoulders
+				else:
+					c = silk
+					if absf(x - 32) < 2 and y in range(30, 46):
+						c = gold_knot # Embroidered talisman kanji
+					elif absf(x - 32) < 6 and y in [34, 42]:
+						c = gold_knot
+			# Cord and knot at neck
+			elif y in range(14, 22) and absf(x - 32) < 5:
+				c = Color(0.85, 0.15, 0.15) # Red hanging cord
+			if c.a > 0.0:
+				img.set_pixel(x, y, c)
+	return img
+
+
+static func _gen_capsule_art() -> Image:
+	var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	var brass := Color(0.75, 0.62, 0.28)
+	var patina := Color(0.25, 0.55, 0.45) # Green verdigris
+	for y in 64:
+		for x in 64:
+			var c := Color(0, 0, 0, 0)
+			# Rounded cylinder container
+			if x in range(20, 44) and y in range(16, 50):
+				var n := _noise(x, y, 999) * 0.35
+				c = patina if n < 0.1 else brass
+				# Beveled edges and seal bolt
+				if x in [20, 43] or y in [16, 49]:
+					c = Color(0.2, 0.18, 0.10)
+				elif y in [24, 42]: # Sealing bands
+					c = Color(0.9, 0.85, 0.4)
+			if c.a > 0.0:
+				img.set_pixel(x, y, c)
+	return img
+
+
+static func _gen_mechanism_art() -> Image:
+	var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	var bronze := Color(0.68, 0.52, 0.32)
+	for y in 64:
+		for x in 64:
+			var c := Color(0, 0, 0, 0)
+			var dx: float = x - 32
+			var dy: float = y - 32
+			var r: float = sqrt(dx * dx + dy * dy)
+			# Clock gear with teeth
+			if r <= 22.0:
+				var angle: float = atan2(dy, dx)
+				var tooth: float = sin(angle * 12.0)
+				if r >= 17.0 and tooth > 0.2:
+					c = bronze.lightened(0.1)
+				elif r < 18.0 and r > 8.0:
+					c = bronze if tooth > -0.5 else Color(0.1, 0.08, 0.06)
+				elif r <= 8.0:
+					c = Color(0.3, 0.25, 0.2)
+			if c.a > 0.0:
+				img.set_pixel(x, y, c)
+	return img
+
+
+static func _gen_recording_art() -> Image:
+	var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	var plastic := Color(0.18, 0.18, 0.20)
+	var magnetic_tape := Color(0.32, 0.22, 0.14)
+	for y in 64:
+		for x in 64:
+			var c := Color(0, 0, 0, 0)
+			# Cassette tape body
+			if x in range(12, 52) and y in range(20, 46):
+				c = plastic
+				# White sticker label
+				if x in range(18, 46) and y in range(24, 42):
+					c = Color(0.85, 0.82, 0.78)
+					# Twin tape reels
+					if (absf(x - 24) < 4 and absf(y - 33) < 4) or (absf(x - 40) < 4 and absf(y - 33) < 4):
+						c = Color(0.95, 0.95, 0.95)
+					elif absf(x - 32) < 5 and absf(y - 33) < 3:
+						c = magnetic_tape
+			if c.a > 0.0:
+				img.set_pixel(x, y, c)
+	return img
+
+
+static func _gen_photo_art() -> Image:
+	var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	var paper := Color(0.92, 0.90, 0.85)
+	var ink := Color(0.18, 0.16, 0.18)
+	for y in 64:
+		for x in 64:
+			var c := Color(0, 0, 0, 0)
+			if x in range(14, 50) and y in range(12, 54):
+				c = paper
+				# Inner dark photographic area
+				if x in range(18, 46) and y in range(16, 44):
+					var n := _noise(x, y, 444) * 0.15
+					c = Color(0.3 + n, 0.32 + n, 0.34 + n)
+					# Ghostly shadow figure
+					if absf(x - 32) < (44 - y) * 0.4 and y > 24:
+						c = ink
+			if c.a > 0.0:
+				img.set_pixel(x, y, c)
+	return img
+
+
+static func _gen_signature_art() -> Image:
+	var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	var parchment := Color(0.86, 0.82, 0.72)
+	var blood_seal := Color(0.78, 0.15, 0.12)
+	for y in 64:
+		for x in 64:
+			var c := Color(0, 0, 0, 0)
+			if x in range(14, 50) and y in range(12, 52):
+				c = parchment
+				# Official vermilion wax / inkan stamp
+				if absf(x - 40) < 5 and absf(y - 42) < 5:
+					c = blood_seal
+				# Black ink calligraphic lines
+				elif y in [22, 28, 34] and x in range(18, 38) and x % 3 != 0:
+					c = Color(0.12, 0.10, 0.10)
+			if c.a > 0.0:
+				img.set_pixel(x, y, c)
+	return img
+

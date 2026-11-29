@@ -150,18 +150,39 @@ func _physics_process(_delta: float) -> void:
 
 func _draw() -> void:
 	for z in data.zones:
-		draw_rect(z.rect, z.color)
-		draw_string(ThemeDB.fallback_font, z.rect.position + Vector2(10, 22), z.label, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.7, 0.72, 0.74, 0.6))
+		# Textured 2.5D floors based on zone name and environment
+		var tex_id := "floor_courtyard"
+		var label_str: String = z.label.to_upper()
+		if "HALL" in label_str or "EXHIBITION" in label_str:
+			tex_id = "floor_hall"
+		elif "CAFE" in label_str or "CORRIDOR" in label_str:
+			tex_id = "floor_wood"
+		elif "TOWER" in label_str or "CELL" in label_str or "TUNNEL" in label_str:
+			tex_id = "floor_grime"
+		elif "SEALED" in label_str or "FOUNDATION" in label_str:
+			tex_id = "floor_tatami"
+		var floor_tex: Texture2D = Assets.get_tex(tex_id)
+		draw_texture_rect(floor_tex, z.rect, true, z.color.lightened(0.1))
+		draw_string(ThemeDB.fallback_font, z.rect.position + Vector2(10, 22), z.label, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.85, 0.88, 0.90, 0.7))
+
+	# Textured 3D beveled peeling walls
+	var wall_tex: Texture2D = Assets.get_tex("wall_brick_bloody")
 	for w in data.walls:
-		draw_rect(w, Color(0.28, 0.12, 0.12))
-		draw_rect(w, Color(0.5, 0.15, 0.15), false, 1.0)
-	draw_rect(data.bounds, Color(0.45, 0.1, 0.1), false, 2.0)
+		draw_texture_rect(wall_tex, w, true)
+		# 3D shadow cast at bottom
+		draw_rect(Rect2(w.position.x, w.end.y - 4, w.size.x, 4), Color(0, 0, 0, 0.5))
+		# Top bevel rim
+		draw_rect(Rect2(w.position.x, w.position.y, w.size.x, 2), Color(0.8, 0.4, 0.4, 0.6))
+
+	draw_rect(data.bounds, Color(0.65, 0.15, 0.15), false, 3.0)
 	var e: Rect2 = data.exit
-	draw_rect(e, Color(0.6, 0.1, 0.1, 0.3))
-	draw_rect(e, Color(0.7, 0.15, 0.15), false, 2.0)
-	draw_string(ThemeDB.fallback_font, e.position + Vector2(-4, -6), data.exit_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.85, 0.5, 0.5))
+	draw_rect(e, Color(0.7, 0.1, 0.1, 0.35))
+	draw_rect(e, Color(0.9, 0.2, 0.2), false, 2.0)
+	draw_string(ThemeDB.fallback_font, e.position + Vector2(-4, -6), data.exit_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1.0, 0.6, 0.6))
 	for h in data.hints:
-		draw_string(ThemeDB.fallback_font, h.pos, h.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.8, 0.8, 0.82, 0.85))
+		draw_string(ThemeDB.fallback_font, h.pos, h.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.85, 0.85, 0.88, 0.9))
+
+	# Pickups rendered with procedural 2.5D battery sprite
+	var bat_tex: Texture2D = Assets.get_tex("prop_battery")
 	for pos in _pickups:
-		draw_rect(Rect2(pos - Vector2(6, 4), Vector2(12, 8)), Color(0.9, 0.75, 0.2))
-		draw_rect(Rect2(pos + Vector2(6, -2), Vector2(2, 4)), Color(0.9, 0.75, 0.2))
+		draw_texture(bat_tex, pos - Vector2(12, 12))

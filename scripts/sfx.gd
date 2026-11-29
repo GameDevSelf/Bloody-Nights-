@@ -92,6 +92,8 @@ func _bytes(id: String, arg: float) -> PackedByteArray:
 		"creak": return SoundSynth.creak()
 		"stinger": return SoundSynth.stinger()
 		"door": return SoundSynth.door()
+		"bell": return SoundSynth.bell()
+		"static": return SoundSynth.radio_static()
 		"type": return SoundSynth.blip(1320.0, 0.02)
 	return PackedByteArray()
 
@@ -153,6 +155,8 @@ func _on_sound(id: String) -> void:
 		"door":
 			play("door", -4.0)
 			play_sample("creaking_door", -8.0)
+		"static":
+			play("static", -12.0)
 		_:
 			play(id, -6.0)
 

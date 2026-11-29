@@ -4,3 +4,7 @@
 export_presets.cfg
 .import/
 *.tmp
+
+# References
+reference video/
+*.mp4

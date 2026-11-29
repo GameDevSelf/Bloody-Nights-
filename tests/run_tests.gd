@@ -16,6 +16,8 @@ func _check(name: String, cond: bool) -> void:
 
 
 func _init() -> void:
+	var prox_rules = load("res://scripts/proximity_rules.gd")
+	var cold_rules = load("res://scripts/cold_rules.gd")
 	var cs: Node = load("res://scripts/camera_state.gd").new()
 	var ev: Node = load("res://scripts/evidence.gd").new()
 
@@ -237,7 +239,7 @@ func _init() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Records.path))
 
 	print("Sound")
-	var sounds := {"shutter": SoundSynth.shutter(), "footstep": SoundSynth.footstep(), "pickup": SoundSynth.pickup(), "glass": SoundSynth.glass(), "creak": SoundSynth.creak(), "stinger": SoundSynth.stinger(), "door": SoundSynth.door(), "heartbeat": SoundSynth.heartbeat(), "drone": SoundSynth.drone()}
+	var sounds := {"shutter": SoundSynth.shutter(), "footstep": SoundSynth.footstep(), "pickup": SoundSynth.pickup(), "glass": SoundSynth.glass(), "creak": SoundSynth.creak(), "stinger": SoundSynth.stinger(), "door": SoundSynth.door(), "heartbeat": SoundSynth.heartbeat(), "drone": SoundSynth.drone(), "bell": SoundSynth.bell(), "static": SoundSynth.radio_static()}
 	for fn in sounds:
 		var bytes: PackedByteArray = sounds[fn]
 		_check("%s makes audible sound" % fn, bytes.size() > 100 and SoundSynth.peak(bytes) > 2000)
@@ -275,6 +277,39 @@ func _init() -> void:
 	var cfg = config_mgr_cls.load_config()
 	_check("config loads graphics defaults", cfg.has("graphics") and cfg["graphics"].get("fps_limit", 0) == 60)
 	_check("engine max_fps applied", Engine.max_fps == 60)
+
+	print("Proximity")
+	_check("no threat means zero", prox_rules.value(-1.0) == 0.0)
+	_check("far threat means zero", prox_rules.value(prox_rules.RANGE + 50.0) == 0.0)
+	_check("on top of you means one", prox_rules.value(0.0) == 1.0)
+	_check("closer is higher", prox_rules.value(100.0) > prox_rules.value(200.0))
+	_check("no drain bonus when safe", prox_rules.drain_multiplier(0.0) == 1.0)
+	_check("drain doubles at full proximity", is_equal_approx(prox_rules.drain_multiplier(1.0), 1.0 + prox_rules.DRAIN_BONUS))
+	_check("clean camera below threshold", prox_rules.glitch(prox_rules.GLITCH_START - 0.01) == 0.0)
+	_check("full glitch at full proximity", is_equal_approx(prox_rules.glitch(1.0), 1.0))
+	_check("raised camera is seen from farther", prox_rules.sight_scale(true) > prox_rules.sight_scale(false))
+	_check("nearest picks the closest", is_equal_approx(prox_rules.nearest(Vector2.ZERO, [Vector2(50, 0), Vector2(10, 0)]), 10.0))
+	_check("nearest of nothing is -1", prox_rules.nearest(Vector2.ZERO, []) == -1.0)
+	var tb := ThreatBrain.new()
+	tb.sight_range = 100.0
+	tb.update(0.1, Vector2.ZERO, Vector2(110, 0), false)
+	_check("not seen at 110 with sight 100", tb.state != ThreatBrain.State.CHASE)
+	tb.sight_scale = prox_rules.sight_scale(true)
+	tb.update(0.1, Vector2.ZERO, Vector2(110, 0), false)
+	_check("seen at 110 once the camcorder glows", tb.state == ThreatBrain.State.CHASE)
+
+	print("Cold spots")
+	var spot := {"pos": Vector2(100, 100), "radius": 50.0}
+	_check("centre is fully cold", cold_rules.strength(Vector2(100, 100), spot) == 1.0)
+	_check("outside is not cold", cold_rules.strength(Vector2(300, 100), spot) == 0.0)
+	_check("halfway is half", is_equal_approx(cold_rules.strength(Vector2(125, 100), spot), 0.5))
+	_check("zero radius never cold", cold_rules.strength(Vector2(100, 100), {"pos": Vector2(100, 100), "radius": 0.0}) == 0.0)
+	_check("strongest of several", cold_rules.strongest(Vector2(100, 100), [spot, {"pos": Vector2(900, 900), "radius": 10.0}]) == 1.0)
+	_check("no spots is warm", cold_rules.strongest(Vector2.ZERO, []) == 0.0)
+	_check("tint stays under the max", cold_rules.tint_alpha(5.0) == cold_rules.MAX_TINT)
+	for n in range(1, StageData.COUNT + 1):
+		for cold_spot in StageData.get_stage(n).get("cold", []):
+			_check("stage %d cold spot is inside the stage" % n, (StageData.get_stage(n).bounds as Rect2).has_point(cold_spot.pos) and cold_spot.radius > 0.0)
 
 	cs.free()
 	ev.free()

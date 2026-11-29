@@ -32,7 +32,7 @@ func _setup_ui() -> void:
 	_art_rect = TextureRect.new()
 	_art_rect.name = "ArtRect"
 	_art_rect.set_anchors_preset(Control.PRESET_CENTER)
-	_art_rect.custom_minimum_size = Vector2(400, 300)
+	_art_rect.custom_minimum_size = Vector2(580, 326)
 	_art_rect.position = (Vector2(960, 540) - _art_rect.custom_minimum_size) * 0.5 - Vector2(0, 40)
 	_art_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_art_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -66,7 +66,7 @@ func _setup_ui() -> void:
 func play_intro() -> void:
 	_current_sequence = [
 		{
-			"tex": "wall_brick_clean",
+			"tex": "cutscene_intro",
 			"text": "OCTOBER 1974. The Kuzunodai Government Facility was erected atop an ancient riverbed cemetery.\nThe official charter promised progress, order, and modernization."
 		},
 		{
@@ -78,7 +78,7 @@ func play_intro() -> void:
 			"text": "Superintendent Moriyama signed the sealing decrees behind closed doors.\nNo graves. No names. Only a clean facade of white plaster over blood-red brick."
 		},
 		{
-			"tex": "anomaly_object",
+			"tex": "cutscene_hall",
 			"text": "NOVEMBER 2026. The municipal department condemned the complex for demolition.\nYou were hired as an anonymous freelance photographer to produce an architectural survey before dawn."
 		},
 		{
@@ -92,7 +92,7 @@ func play_intro() -> void:
 func play_ending_break_cycle() -> void:
 	_current_sequence = [
 		{
-			"tex": "item_mechanism",
+			"tex": "ending_break_cycle",
 			"text": "THE TENTH SECOND: 10:13:00 PM.\nYou replace the seized clock escapement and reconstruct the original foundation photograph."
 		},
 		{
@@ -100,7 +100,7 @@ func play_ending_break_cycle() -> void:
 			"text": "All nine suppressed testimonies illuminate the archive chamber.\nThe lost souls of the foundation workers are acknowledged and set free."
 		},
 		{
-			"tex": "wall_brick_clean",
+			"tex": "cutscene_clock",
 			"text": "The sirens fade. Morning sunlight pierces the dust of the clock tower.\nThe cycle is broken. The truth is permanently etched into the negative."
 		}
 	]
@@ -110,15 +110,15 @@ func play_ending_break_cycle() -> void:
 func play_ending_sealed() -> void:
 	_current_sequence = [
 		{
-			"tex": "char_worker",
+			"tex": "ending_sealed",
 			"text": "The heavy steel bulkhead crashes down into the sub-foundation grooves.\nHeavy footsteps echo behind the fresh mortar."
 		},
 		{
-			"tex": "anomaly_note",
+			"tex": "char_worker",
 			"text": "Your camcorder battery flashes red at 0%.\nIn the pitch-black basement, cold hands guide you into the hollow behind the cornerstone."
 		},
 		{
-			"tex": "wall_brick_bloody",
+			"tex": "cutscene_sealed",
 			"text": "Another layer of wet concrete seals the gap.\nYou have become part of the erased archive. Another photographer arrives at dusk."
 		}
 	]
@@ -128,7 +128,7 @@ func play_ending_sealed() -> void:
 func play_ending_official_record() -> void:
 	_current_sequence = [
 		{
-			"tex": "item_signature",
+			"tex": "ending_official_record",
 			"text": "You hand over the sanitized roll of architectural film to the courier at dawn.\nThe payment clears without scrutiny."
 		},
 		{
@@ -136,7 +136,7 @@ func play_ending_official_record() -> void:
 			"text": "The facility is demolished three days later, burying all subterranean chambers.\nThe official report praises your professional discretion."
 		},
 		{
-			"tex": "item_photo",
+			"tex": "item_signature",
 			"text": "Yet when your portfolio is published, faint spectral silhouettes appear in the shadows of every corridor.\nWatching. Remembering."
 		}
 	]

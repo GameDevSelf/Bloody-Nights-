@@ -6,12 +6,63 @@ extends RefCounted
 ## and TOEM (detailed black-and-white / high-contrast graphic style).
 ## Generates ImageTextures cached in memory at startup.
 
+const FILE_ASSETS := {
+	"char_player": "res://assets/art/characters/char_protagonist_photographer.png",
+	"char_official": "res://assets/art/characters/threat_the_official.png",
+	"char_worker": "res://assets/art/characters/threat_foundation_worker.png",
+	"char_night": "res://assets/art/characters/threat_night_worker.png",
+	"char_voices": "res://assets/art/characters/threat_tunnel_voices.png",
+	"char_ghost": "res://assets/art/characters/entity_corridor_phantom.png",
+	"char_caretaker": "res://assets/art/characters/char_caretaker.png",
+	"wall_brick_clean": "res://assets/art/textures/tex_wall_bloody_brick.png",
+	"wall_brick_bloody": "res://assets/art/textures/tex_wall_bloody_brick.png",
+	"floor_hall": "res://assets/art/textures/tex_floor_veranda_marble.png",
+	"floor_courtyard": "res://assets/art/textures/tex_floor_veranda_marble.png",
+	"title_backdrop": "res://assets/art/key_art/title_backdrop.png",
+	"title_logo": "res://assets/art/key_art/title_logo.png",
+	"game_cover": "res://assets/art/key_art/game_cover.png",
+	"cutscene_intro": "res://assets/art/architecture/menara_sultan_abdul_samad_exterior.png",
+	"cutscene_hall": "res://assets/art/architecture/arched_veranda_corridor.png",
+	"cutscene_exhibition": "res://assets/art/architecture/exhibition_hall.png",
+	"cutscene_clock": "res://assets/art/architecture/menara_clock_tower_interior.png",
+	"cutscene_tunnel": "res://assets/art/architecture/underground_tunnel_cells.png",
+	"cutscene_sealed": "res://assets/art/architecture/foundation_sealed_chamber.png",
+	"ending_break_cycle": "res://assets/art/cutscenes/ending_break_the_cycle.png",
+	"ending_sealed": "res://assets/art/cutscenes/ending_sealed.png",
+	"ending_official_record": "res://assets/art/cutscenes/ending_official_record.png",
+	"sheet_foundation": "res://assets/art/items/evidence_sheet_foundation.png",
+	"sheet_clock_tower": "res://assets/art/items/evidence_sheet_clock_tower.png",
+	"sheet_tunnel_cells": "res://assets/art/items/evidence_sheet_tunnel_cells.png",
+	"sheet_props": "res://assets/art/items/props_and_camcorder.png",
+	"tex_sh_rusted_grating": "res://assets/art/textures/tex_sh_rusted_grating.png",
+	"tex_sh_corroded_concrete": "res://assets/art/textures/tex_sh_corroded_concrete.png",
+	"tex_sh_tatami_shoji": "res://assets/art/textures/tex_sh_tatami_shoji.png",
+	"overlay_sh_grime": "res://assets/art/textures/overlay_sh_grime_vignette.png",
+	"overlay_sh_frost": "res://assets/art/textures/overlay_sh_cold_spot_frost.png",
+	"corridor_bg_rusted": "res://assets/art/silent_hill/sh_otherworld_rusted_corridor.png",
+	"corridor_bg_japanese": "res://assets/art/silent_hill/sh_japanese_corridor_scare.png",
+	"prop_scroll_cursed": "res://assets/art/silent_hill/sh_wall_scroll_cursed.png",
+	"jumpscare_armour": "res://assets/art/silent_hill/sh_armour_lunge_jumpscare.png",
+	"camcorder_hud_normal": "res://assets/art/outlast/outlast_camcorder_hud_normal.png",
+	"camcorder_hud_lowbatt": "res://assets/art/outlast/outlast_camcorder_hud_lowbatt.png"
+}
+
 static var _cache := {}
 
 
 static func get_tex(id: String) -> Texture2D:
 	if _cache.has(id):
 		return _cache[id]
+
+	# Prioritize loading authored PNG art from assets/art if available
+	if FILE_ASSETS.has(id):
+		var res_path: String = FILE_ASSETS[id]
+		if ResourceLoader.exists(res_path):
+			var loaded_tex := load(res_path) as Texture2D
+			if loaded_tex != null:
+				_cache[id] = loaded_tex
+				return loaded_tex
+
 	var img: Image = null
 	match id:
 		"floor_courtyard": img = _gen_courtyard_tiles()

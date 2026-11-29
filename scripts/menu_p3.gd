@@ -26,11 +26,20 @@ func _setup_ui() -> void:
 	bg.color = Color(0.02, 0.03, 0.06, 0.98)
 	add_child(bg)
 
-	# Stylized angled geometric accent (Persona 3 cyan banner)
+	# Key Art Title Backdrop (Menara clock tower stopped at 10:13)
+	var title_art := TextureRect.new()
+	title_art.set_anchors_preset(Control.PRESET_FULL_RECT)
+	title_art.texture = Assets.get_tex("title_backdrop")
+	title_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	title_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	title_art.modulate = Color(0.85, 0.88, 0.92, 0.75)
+	add_child(title_art)
+
+	# Stylized angled geometric accent (Persona 3 cyan banner gradient overlay)
 	var accent_bar := ColorRect.new()
 	accent_bar.position = Vector2(0, 0)
-	accent_bar.size = Vector2(360, 540)
-	accent_bar.color = Color(0.08, 0.18, 0.32, 0.4)
+	accent_bar.size = Vector2(400, 540)
+	accent_bar.color = Color(0.03, 0.08, 0.16, 0.88)
 	add_child(accent_bar)
 
 	# Silent Hill f style distressed title crest

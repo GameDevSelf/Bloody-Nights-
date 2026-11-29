@@ -246,6 +246,9 @@ func _draw_view() -> void:
 		_view.draw_rect(Rect2(Vector2.ZERO, sz), Color(0.8, 0.0, 0.0, shock * 0.6))
 		if shock > 0.85:
 			_view.draw_rect(Rect2(Vector2.ZERO, sz), Color(1, 1, 1, (shock - 0.85) * 5.0))
+		var scare_tex: Texture2D = Assets.get_tex("jumpscare_armour")
+		if scare_tex:
+			_view.draw_texture_rect(scare_tex, Rect2(Vector2.ZERO, sz), false, Color(1, 1, 1, shock * 0.9))
 	if state == S.WALK and z < 2.0:
 		var font := ThemeDB.fallback_font
 		var msg := "HOLD W TO WALK     A / D SIDESTEP     Q CAMCORDER"

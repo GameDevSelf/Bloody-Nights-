@@ -24,19 +24,120 @@ var last_summary := ""
 var _chasing := false
 var _checkpoint := Vector2.ZERO
 
+const MainMenuP3Script = preload("res://scripts/menu_p3.gd")
+const SettingsMenuScript = preload("res://scripts/settings_menu.gd")
+const SaveScreenScript = preload("res://scripts/save_screen.gd")
+const CutsceneManagerScript = preload("res://scripts/cutscene.gd")
+const ItemInspectionScript = preload("res://scripts/item_inspection.gd")
+const FirstPersonViewScript = preload("res://scripts/first_person_view.gd")
+const ConfigMgrScript = preload("res://scripts/config_mgr.gd")
+
+var menu_p3: CanvasLayer
+var settings_menu: CanvasLayer
+var save_screen: CanvasLayer
+var cutscene_mgr: CanvasLayer
+var item_inspection: CanvasLayer
+var fp_view: CanvasLayer
+
 
 func _ready() -> void:
 	player.set_physics_process(false)
 	player.visible = false
 	Evidence.reset()
 	CameraState.reset()
+	ConfigMgrScript.load_config()
 	dialogue = load("res://scripts/dialogue.gd").new()
 	add_child(dialogue)
+	_setup_subsystems()
 	CameraState.photo_taken.connect(_on_photo_stat)
 	screens.start_requested.connect(func() -> void:
 		start_new_game()
 	)
 	screens.show_title()
+
+
+func _setup_subsystems() -> void:
+	menu_p3 = MainMenuP3Script.new()
+	menu_p3.new_game_requested.connect(_on_p3_new_game)
+	menu_p3.load_game_requested.connect(_on_p3_load_game)
+	menu_p3.config_requested.connect(_on_p3_config)
+	menu_p3.exit_requested.connect(func(): get_tree().quit())
+	add_child(menu_p3)
+
+	settings_menu = SettingsMenuScript.new()
+	settings_menu.closed.connect(_on_settings_closed)
+	add_child(settings_menu)
+
+	save_screen = SaveScreenScript.new()
+	save_screen.loaded.connect(_on_save_loaded)
+	add_child(save_screen)
+
+	cutscene_mgr = CutsceneManagerScript.new()
+	cutscene_mgr.cutscene_completed.connect(_on_cutscene_done)
+	add_child(cutscene_mgr)
+
+	item_inspection = ItemInspectionScript.new()
+	add_child(item_inspection)
+	Evidence.changed.connect(_on_evidence_item_collected)
+
+	fp_view = FirstPersonViewScript.new()
+	add_child(fp_view)
+
+
+func _show_p3_title() -> void:
+	mode = Mode.TITLE
+	screens.hide_all()
+	menu_p3.show_menu()
+
+
+func _on_p3_new_game() -> void:
+	menu_p3.hide_menu()
+	if story_enabled:
+		cutscene_mgr.play_intro()
+	else:
+		start_new_game()
+
+
+func _on_p3_load_game() -> void:
+	save_screen.open_load_screen()
+
+
+func _on_p3_config() -> void:
+	settings_menu.open_menu()
+
+
+func _on_settings_closed() -> void:
+	if mode == Mode.TITLE:
+		menu_p3.show_menu()
+
+
+func _on_save_loaded(data: Dictionary) -> void:
+	menu_p3.hide_menu()
+	Evidence.reset()
+	for item_id in data.get("evidence_list", []):
+		Evidence.collect(item_id)
+	CameraState.reset(data.get("battery", 100.0))
+	stats = data.get("stats", RankRules.new_stats())
+	var stage_to_load: int = data.get("stage", 1)
+	load_stage(stage_to_load)
+
+
+func _on_cutscene_done(seq_name: String) -> void:
+	if seq_name == "intro":
+		start_new_game()
+	elif seq_name in ["break_the_cycle", "sealed", "official_record"]:
+		if seq_name == "sealed":
+			retry_finale()
+		else:
+			_to_title()
+
+
+func _on_evidence_item_collected(found: int, total: int) -> void:
+	var items: Array = Evidence.collected_ids()
+	if not items.is_empty():
+		var last_id: String = items[-1]
+		if item_inspection and story_enabled:
+			item_inspection.inspect_item(last_id)
 
 
 func _on_photo_stat(hit: bool) -> void:
@@ -60,6 +161,8 @@ func _tell(scene: Array) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if mode == Mode.TITLE:
+		return
 	if event.is_action_pressed("ui_accept"):
 		_on_accept()
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_F4:
@@ -75,8 +178,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_accept() -> void:
 	match mode:
-		Mode.TITLE:
-			start_new_game()
 		Mode.ENDING:
 			if ending_id == EndingRules.Ending.SEALED:
 				retry_finale()
@@ -120,10 +221,13 @@ func _to_title() -> void:
 	player.visible = false
 	Evidence.reset()
 	CameraState.reset()
-	screens.show_title()
+	_show_p3_title()
 
 
 func _clear_stage() -> void:
+	if fp_view:
+		fp_view.active = false
+		fp_view.visible = false
 	if stage:
 		remove_child(stage)
 		stage.queue_free()
@@ -151,6 +255,8 @@ func load_stage(n: int) -> void:
 	camera.limit_right = int(b.end.x) + 40
 	camera.limit_bottom = int(b.end.y) + 40
 	camera.reset_smoothing()
+	if fp_view:
+		fp_view.setup_stage(stage, player)
 	mode = Mode.PLAYING
 	screens.hide_all()
 	screens.stage_card(d.title, d.subtitle)
@@ -228,6 +334,17 @@ func show_ending(id: int) -> void:
 	last_summary = RankRules.summary(stats, Evidence.count(), Evidence.total(), id, Records.best())
 	Records.submit(RankRules.score(stats, Evidence.count(), id))
 	extra += "\n\n" + last_summary
+	if story_enabled and cutscene_mgr:
+		match id:
+			EndingRules.Ending.BREAK_THE_CYCLE:
+				cutscene_mgr.play_ending_break_cycle()
+				return
+			EndingRules.Ending.SEALED:
+				cutscene_mgr.play_ending_sealed()
+				return
+			EndingRules.Ending.OFFICIAL_RECORD:
+				cutscene_mgr.play_ending_official_record()
+				return
 	var prompt := "Press Enter to retry from the foundation level" if id == EndingRules.Ending.SEALED else "Press Enter to return to the title"
 	screens.show_text(t.title, t.body + extra, prompt)
 	_clear_stage()

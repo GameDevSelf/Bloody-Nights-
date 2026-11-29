@@ -1,12 +1,12 @@
 extends Node2D
-## A locker or alcove. The player hides here with the interact key.
+## A 2.5D pseudo-3D locker or alcove. The player hides here with the interact key.
+
+var _sprite: Sprite2D
+
 
 func _ready() -> void:
 	add_to_group("hiding_spot")
-	queue_redraw()
-
-
-func _draw() -> void:
-	draw_rect(Rect2(-9, -14, 18, 28), Color(0.12, 0.14, 0.15))
-	draw_rect(Rect2(-9, -14, 18, 28), Color(0.3, 0.33, 0.35), false, 1.0)
-	draw_line(Vector2(0, -12), Vector2(0, 12), Color(0.05, 0.05, 0.06), 1.0)
+	_sprite = Sprite2D.new()
+	_sprite.texture = Assets.get_tex("prop_locker")
+	_sprite.offset = Vector2(0, -18)
+	add_child(_sprite)

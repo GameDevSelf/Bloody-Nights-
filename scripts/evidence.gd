@@ -66,6 +66,10 @@ func missing_ids() -> Array:
 	return out
 
 
+func collected_ids() -> Array:
+	return _found.keys()
+
+
 func missing_hints() -> Array:
 	var out: Array = []
 	for id in missing_ids():

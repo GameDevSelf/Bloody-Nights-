@@ -58,6 +58,12 @@ func _init() -> void:
 	_check("walk when not running", Movement.speed(false, false) == Movement.WALK_SPEED)
 	_check("run when lowered", Movement.speed(true, false) == Movement.RUN_SPEED)
 	_check("no run while raised", Movement.speed(true, true) == Movement.WALK_SPEED)
+	_check("smooth acceleration advances toward target", Movement.smooth_velocity(Vector2.ZERO, Vector2(100, 0), 0.1).x > 0.0)
+	_check("smooth friction settles to zero", Movement.smooth_velocity(Vector2(50, 0), Vector2.ZERO, 0.1).x < 50.0)
+	var forward_facing := Movement.view_relative_dir(Vector2(0, -1), 0.0)
+	_check("view relative forward at angle 0 moves positive X", is_equal_approx(forward_facing.x, 1.0) and is_equal_approx(forward_facing.y, 0.0))
+	var forward_facing_90 := Movement.view_relative_dir(Vector2(0, -1), PI * 0.5)
+	_check("view relative forward at angle PI/2 moves positive Y", is_equal_approx(forward_facing_90.y, 1.0) and absf(forward_facing_90.x) < 0.001)
 
 	print("Photo rules")
 	var origin := Vector2(100, 100)

@@ -86,9 +86,10 @@ The case file shows nine slots from the start, greyed out until found, with a "7
 3. **The Official Record:** you take the clean exit and get paid. In the credits, the figures appear one by one in your published photos.
 
 ## Art and audio
-- **Palette:** near-black and desaturated teal, with **blood red as the single accent**.
-- **2D faked as 3D:** y-sorted sprites, parallax, painted backgrounds, 2D lights, fog, grain and colour-grading shaders. No 3D assets.
-- **Audio:** radio static near threats, industrial ambient, a low electronic whine while the camera is raised.
+- **Palette:** near-black and desaturated teal, with **blood red as the single accent** (Persona 3 high-contrast meets Silent Hill grime and Outlast night vision).
+- **2.5D Pseudo-3D Billboard Engine:** y-sorted directional billboard sprites (`Sprite2D`), procedural in-engine cel-shaded textures (`scripts/assets.gd`), ray-projected first-person Japanese corridors (`scripts/corridor.gd`), drop shadows, and 3D beveled peeling walls.
+- **Camcorder & Photo Loop:** Outlast night-vision canvas shader, battery degradation, timecode, polaroid photo card animations, and TOEM album task counters.
+- **Audio:** procedural 16-bit PCM audio synthesis (`scripts/sound_synth.gd`), radio static, industrial drone, heartbeat, footsteps, camera shutter, and shattering ceramics.
 
 ## MVP scope
 1. Stages 1 to 3 and one version of stage 5.
@@ -120,6 +121,7 @@ Code layout: `scripts/` (autoloads `camera_state.gd` and `evidence.gd`, plus pla
 
 ## Design docs
 Full detail is in [`ideas/`](ideas/):
+- [references-and-tropes.md](ideas/references-and-tropes.md): TV Tropes & Game UI Database mapping (TOEM, Persona 3, Silent Hill, Outlast)
 - [gameplay-direction.md](ideas/gameplay-direction.md): the photo loop
 - [story-and-gameplay.md](ideas/story-and-gameplay.md): premise, folklore, stages
 - [story-and-endings.md](ideas/story-and-endings.md): story spine, evidence, the three endings

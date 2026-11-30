@@ -3,7 +3,15 @@ extends RefCounted
 ## Stores: stage, playtime, timestamp, location name, evidence list, battery, score.
 
 const SLOTS := 4
+const AUTOSAVE_SLOT := 0
 static var path_template := "user://save_slot_%d.cfg"
+
+
+static func delete_slot(slot_idx: int) -> bool:
+	var abs_p := ProjectSettings.globalize_path(path_template % slot_idx)
+	if FileAccess.file_exists(abs_p):
+		return DirAccess.remove_absolute(abs_p) == OK
+	return false
 
 
 static func slot_info(slot_idx: int) -> Dictionary:
@@ -23,20 +31,26 @@ static func slot_info(slot_idx: int) -> Dictionary:
 	}
 
 
-static func save_game(slot_idx: int, stage_idx: int, stats: Dictionary, battery: float) -> bool:
+static func save_game(slot_idx: int, stage_idx: int, stats: Dictionary, battery: float, ev_list: Array = []) -> bool:
 	var path := path_template % slot_idx
 	var cf := ConfigFile.new()
 	var dt := Time.get_datetime_dict_from_system()
 	var date_str := "%04d/%02d/%02d %02d:%02d:%02d" % [dt.year, dt.month, dt.day, dt.hour, dt.minute, dt.second]
 	var stage_info: Dictionary = StageData.get_stage(stage_idx)
 
-	cf.set_value("save", "location", stage_info.get("title", "Kuzunodai Facility"))
+	var ids := ev_list
+	if ids.is_empty():
+		var ml := Engine.get_main_loop()
+		if ml and ml.root and ml.root.has_node("Evidence"):
+			ids = ml.root.get_node("Evidence").collected_ids()
+
+	cf.set_value("save", "location", stage_info.get("title", "Menara Sultan Abdul Samad"))
 	cf.set_value("save", "objective", stage_info.get("subtitle", "Document the erased past"))
 	cf.set_value("save", "date", date_str)
 	cf.set_value("save", "playtime", RankRules.clock(stats.get("seconds", 0.0)))
 	cf.set_value("save", "stage", stage_idx)
-	cf.set_value("save", "evidence_list", Evidence.collected_ids())
-	cf.set_value("save", "evidence_count", Evidence.count())
+	cf.set_value("save", "evidence_list", ids)
+	cf.set_value("save", "evidence_count", ids.size())
 	cf.set_value("save", "battery", battery)
 	cf.set_value("save", "stats", stats)
 	return cf.save(path) == OK

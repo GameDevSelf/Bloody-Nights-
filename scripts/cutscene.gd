@@ -32,8 +32,10 @@ func _setup_ui() -> void:
 	_art_rect = TextureRect.new()
 	_art_rect.name = "ArtRect"
 	_art_rect.set_anchors_preset(Control.PRESET_CENTER)
-	_art_rect.custom_minimum_size = Vector2(580, 326)
-	_art_rect.position = (Vector2(960, 540) - _art_rect.custom_minimum_size) * 0.5 - Vector2(0, 40)
+	_art_rect.offset_left = -430.0
+	_art_rect.offset_right = 430.0
+	_art_rect.offset_top = -275.0
+	_art_rect.offset_bottom = 185.0
 	_art_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_art_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	add_child(_art_rect)
@@ -70,11 +72,11 @@ func play_intro() -> void:
 			"text": "OCTOBER 1974. The Kuzunodai Government Facility was erected atop an ancient riverbed cemetery.\nThe official charter promised progress, order, and modernization."
 		},
 		{
-			"tex": "char_worker",
+			"tex": "art_char_worker",
 			"text": "Beneath the celebrations, rumors whispered of workers disappearing during the midnight concrete pours.\nOfficial maintenance records for October 13th were systematically redacted."
 		},
 		{
-			"tex": "char_official",
+			"tex": "art_char_official",
 			"text": "Superintendent Moriyama signed the sealing decrees behind closed doors.\nNo graves. No names. Only a clean facade of white plaster over blood-red brick."
 		},
 		{
@@ -82,7 +84,7 @@ func play_intro() -> void:
 			"text": "NOVEMBER 2026. The municipal department condemned the complex for demolition.\nYou were hired as an anonymous freelance photographer to produce an architectural survey before dawn."
 		},
 		{
-			"tex": "char_player",
+			"tex": "art_char_player",
 			"text": "The caretaker locked the outer gates behind you.\nAt precisely 10:13 PM, the corridors began to bleed, replaying the erased hours."
 		}
 	]
@@ -114,7 +116,7 @@ func play_ending_sealed() -> void:
 			"text": "The heavy steel bulkhead crashes down into the sub-foundation grooves.\nHeavy footsteps echo behind the fresh mortar."
 		},
 		{
-			"tex": "char_worker",
+			"tex": "art_char_worker",
 			"text": "Your camcorder battery flashes red at 0%.\nIn the pitch-black basement, cold hands guide you into the hollow behind the cornerstone."
 		},
 		{
@@ -132,7 +134,7 @@ func play_ending_official_record() -> void:
 			"text": "You hand over the sanitized roll of architectural film to the courier at dawn.\nThe payment clears without scrutiny."
 		},
 		{
-			"tex": "char_official",
+			"tex": "art_char_official",
 			"text": "The facility is demolished three days later, burying all subterranean chambers.\nThe official report praises your professional discretion."
 		},
 		{
@@ -163,19 +165,25 @@ func _present_step() -> void:
 	_subtitle_label.text = data["text"]
 	_art_rect.texture = Assets.get_tex(data["tex"])
 
-	# Atmospheric fade in
+	# Atmospheric fade-in + slow Ken Burns zoom pan
 	_art_rect.modulate.a = 0.0
+	_art_rect.pivot_offset = _art_rect.size * 0.5
+	_art_rect.scale = Vector2(1.0, 1.0)
 	_subtitle_label.modulate.a = 0.0
 	var tw := create_tween()
 	tw.set_parallel(true)
-	tw.tween_property(_art_rect, "modulate:a", 1.0, 0.4)
-	tw.tween_property(_subtitle_label, "modulate:a", 1.0, 0.4)
+	tw.tween_property(_art_rect, "modulate:a", 1.0, 0.45)
+	tw.tween_property(_art_rect, "scale", Vector2(1.07, 1.07), 5.5).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(_subtitle_label, "modulate:a", 1.0, 0.45)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
-	if event.is_action_pressed("ui_accept") or (event is InputEventKey and event.pressed and (event.keycode == KEY_SPACE or event.keycode == KEY_ENTER)):
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_finish_sequence()
+	elif event.is_action_pressed("ui_accept") or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) or (event is InputEventKey and event.pressed and (event.keycode == KEY_SPACE or event.keycode == KEY_ENTER)):
 		get_viewport().set_input_as_handled()
 		_step_idx += 1
 		_present_step()

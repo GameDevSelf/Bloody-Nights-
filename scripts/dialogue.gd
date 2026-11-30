@@ -10,6 +10,7 @@ var lines: Array = []
 var index := 0
 var _shown := 0.0
 var _box: PanelContainer
+var _portrait: TextureRect
 var _name: Label
 var _text: Label
 var _hint: Label
@@ -74,21 +75,35 @@ func _ready() -> void:
 	st.set_content_margin_all(22)
 	_box.add_theme_stylebox_override("panel", st)
 	add_child(_box)
+	var hbox := HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 18)
+	_box.add_child(hbox)
+
+	_portrait = TextureRect.new()
+	_portrait.custom_minimum_size = Vector2(104, 112)
+	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	hbox.add_child(_portrait)
+
 	var v := VBoxContainer.new()
-	_box.add_child(v)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hbox.add_child(v)
 	_name = Label.new()
+	_name.add_theme_font_override("font", UITheme.font("header"))
 	_name.add_theme_font_size_override("font_size", 20)
 	_name.add_theme_color_override("font_color", Color(0.6, 0.95, 1.0))
 	v.add_child(_name)
 	_text = Label.new()
-	_text.add_theme_font_size_override("font_size", 22)
+	_text.add_theme_font_override("font", UITheme.font("serif"))
+	_text.add_theme_font_size_override("font_size", 20)
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(_text)
 	_hint = Label.new()
-	_hint.text = "Enter  next     Esc  skip"
-	_hint.add_theme_font_size_override("font_size", 14)
-	_hint.add_theme_color_override("font_color", Color(0.6, 0.8, 1.0, 0.8))
+	_hint.text = "Enter / Click: Next     Esc: Skip"
+	_hint.add_theme_font_override("font", UITheme.font("mono"))
+	_hint.add_theme_font_size_override("font_size", 13)
+	_hint.add_theme_color_override("font_color", Color(0.6, 0.8, 1.0, 0.85))
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	v.add_child(_hint)
 
@@ -102,6 +117,8 @@ func play(scene: Array) -> void:
 	open = true
 	visible = true
 	get_tree().paused = true
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_show_line()
 
 
@@ -112,11 +129,18 @@ func _show_line() -> void:
 	_text.visible_characters = 0
 	_shown = 0.0
 	var tint := Color(0.6, 0.95, 1.0)
+	var port_key := "art_char_caretaker"
 	if l[0] == StoryRules.VOICE or l[0] == StoryRules.OFFICIAL:
 		tint = Color(1.0, 0.45, 0.45)
+		port_key = "art_char_official"
 	elif l[0] == StoryRules.YOU:
 		tint = Color(0.95, 0.95, 0.7)
+		port_key = "art_char_player"
 	_name.add_theme_color_override("font_color", tint)
+	if _portrait:
+		_portrait.texture = Assets.get_tex(port_key)
+		_portrait.modulate = Color(1, 1, 1, 0)
+		create_tween().tween_property(_portrait, "modulate:a", 1.0, 0.22)
 
 
 func _process(dt: float) -> void:
@@ -158,4 +182,7 @@ func finish() -> void:
 	open = false
 	visible = false
 	get_tree().paused = false
+	var main := get_parent()
+	if main and main.get("mode") == main.Mode.PLAYING and main.get("fp_view"):
+		main.fp_view.capture_mouse()
 	closed.emit()

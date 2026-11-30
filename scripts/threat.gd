@@ -3,6 +3,7 @@ extends CharacterBody2D
 ## Patrols, hears noise, chases on sight.
 
 const ProximityRulesRef = preload("res://scripts/proximity_rules.gd")
+const ConfigMgrRef = preload("res://scripts/config_mgr.gd")
 
 signal caught
 
@@ -74,7 +75,7 @@ func _physics_process(delta: float) -> void:
 	var player := get_tree().get_first_node_in_group("player") as Node2D
 	if player == null:
 		return
-	brain.sight_scale = ProximityRulesRef.sight_scale(CameraState.raised)
+	brain.sight_scale = ProximityRulesRef.sight_scale(CameraState.raised) * float(ConfigMgrRef.difficulty_mult().get("sight", 1.0))
 	var hidden: bool = player.get("is_hiding")
 	if brain.update(delta, global_position, player.global_position, hidden):
 		caught.emit()
@@ -82,6 +83,7 @@ func _physics_process(delta: float) -> void:
 	var chasing := is_chasing()
 	if chasing and not _was_chasing and global_position.distance_to(player.global_position) <= SPOT_SHAKE_RANGE:
 		CameraState.impact.emit(0.45)
+		CameraState.sound.emit("stinger")
 	_was_chasing = chasing
 	var to_target := brain.target - global_position
 	var spd := brain.speed() * speed_mult

@@ -5,6 +5,23 @@ extends RefCounted
 
 const RATE := 22050
 
+const SAMPLE_PATHS := {
+	"ambient_wind": "res://assets/audio/horror_sfx_vol_1/Ambient Wind/Ambient Wind (1).mp3",
+	"monster_growl": "res://assets/audio/horror_sfx_vol_1/Monster Growl/Monster Growl (1).mp3",
+	"creaking_door": "res://assets/audio/horror_sfx_vol_1/Creaking Door/Creaking Door (1).mp3",
+	"footstep_concrete": "res://assets/audio/horror_sfx_vol_1/Concrete Footsteps/Concrete Footsteps (1).mp3",
+	"footstep_carpet": "res://assets/audio/horror_sfx_vol_1/Carpet Footstep/Carpet Footstep (1).mp3",
+	"footstep_metal": "res://assets/audio/horror_sfx_vol_1/Metal Footsteps/Metal Footsteps (1).mp3",
+	"footstep_wood": "res://assets/audio/horror_sfx_vol_2/Wooden Foosteps/Wooden Foosteps (1).mp3",
+	"footstep_gravel": "res://assets/audio/horror_sfx_vol_2/Gravel Footsteps/Gravel Footsteps (1).mp3",
+	"sp_lost": "res://assets/audio/horrorsp/sp-lost.ogg",
+	"sp_room": "res://assets/audio/horrorsp/sp-theroom.ogg",
+	"sp_conjuring": "res://assets/audio/horrorsp/sp-conjuring.ogg",
+	"sp_horroraction": "res://assets/audio/horrorsp/sp-horroraction.ogg",
+	"sp_typewriter": "res://assets/audio/horrorsp/sp-typewriter.ogg",
+	"sp_dontlookback": "res://assets/audio/horrorsp/sp-dontlookback.ogg"
+}
+
 
 static func _samples(seconds: float) -> int:
 	return int(seconds * RATE)

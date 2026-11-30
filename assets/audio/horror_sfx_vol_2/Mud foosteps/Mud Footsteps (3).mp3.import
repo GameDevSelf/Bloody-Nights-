@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://1lrit7etsspm"
+path="res://.godot/imported/Mud Footsteps (3).mp3-7d5a3a611c79f553cc8c597920ab0784.mp3str"
+
+[deps]
+
+source_file="res://assets/audio/horror_sfx_vol_2/Mud foosteps/Mud Footsteps (3).mp3"
+dest_files=["res://.godot/imported/Mud Footsteps (3).mp3-7d5a3a611c79f553cc8c597920ab0784.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

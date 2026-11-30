@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://cpl8hg61nc8so"
+path="res://.godot/imported/Stair Footsteps (3).mp3-bdec5e6c43c24113926fd9cd7e4ea099.mp3str"
+
+[deps]
+
+source_file="res://assets/audio/horror_sfx_vol_2/Stairs Footsteps/Stair Footsteps (3).mp3"
+dest_files=["res://.godot/imported/Stair Footsteps (3).mp3-bdec5e6c43c24113926fd9cd7e4ea099.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

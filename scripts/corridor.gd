@@ -25,6 +25,7 @@ var light := 1.0
 var shock := 0.0
 var ghost_alive := true
 var ghost_photographed := false
+var dodged_clean := true
 var props: Array = []
 var stage_for := 0
 
@@ -148,6 +149,8 @@ func _update_props() -> void:
 					CameraState.impact.emit(0.1)
 		if p.kind == "vase" and a >= 1.0 and p.broke < 0.0 and p.z - z < 0.6:
 			p.broke = _clock
+			if absf(px - float(p.side) * 0.25) < 0.30:
+				dodged_clean = false
 			CameraState.sound.emit("glass")
 			CameraState.impact.emit(0.3)
 		if p.kind == "lantern" and p.fired:
@@ -240,6 +243,16 @@ func _draw_view() -> void:
 	elif state == S.LUNGE or state == S.HIT:
 		var d := CorridorRules.lunger_depth(t if state == S.LUNGE else CorridorRules.LUNGE_TIME)
 		_draw_armour(pj, f, 0.0, d, 1.0, 0.0, 0.5)
+		var lunge_tex: Texture2D = Assets.get_tex("jumpscare_armour")
+		if lunge_tex and state == S.LUNGE:
+			var lf := clampf(t / CorridorRules.LUNGE_TIME, 0.0, 1.0)
+			var grow := lerpf(0.0, 65.0, lf)
+			_view.draw_texture_rect(lunge_tex, Rect2(-grow, -grow, sz.x + grow * 2.0, sz.y + grow * 2.0), false, Color(1.0, 0.9, 0.9, lf * 0.65))
+	# Dual-layer drifting Silent Hill ground mist
+	var mist_y := sz.y * 0.68
+	for m_i in 3:
+		var mx := fmod(_clock * (18.0 + float(m_i) * 11.0), sz.x) - sz.x * 0.5
+		_view.draw_rect(Rect2(mx, mist_y + float(m_i) * 28.0, sz.x * 0.85, 36.0), Color(0.18, 0.22, 0.24, 0.09))
 	# Flashlight vignette, flicker and shock.
 	_view.draw_texture_rect(_vignette, Rect2(Vector2.ZERO, sz), false)
 	if shock > 0.0:
@@ -248,12 +261,13 @@ func _draw_view() -> void:
 			_view.draw_rect(Rect2(Vector2.ZERO, sz), Color(1, 1, 1, (shock - 0.85) * 5.0))
 		var scare_tex: Texture2D = Assets.get_tex("jumpscare_armour")
 		if scare_tex:
-			_view.draw_texture_rect(scare_tex, Rect2(Vector2.ZERO, sz), false, Color(1, 1, 1, shock * 0.9))
+			var pop := (1.0 - shock) * 40.0
+			_view.draw_texture_rect(scare_tex, Rect2(-pop, -pop, sz.x + pop * 2.0, sz.y + pop * 2.0), false, Color(1, 1, 1, shock * 0.92))
 	if state == S.WALK and z < 2.0:
-		var font := ThemeDB.fallback_font
+		var font := UITheme.font("mono")
 		var msg := "HOLD W TO WALK     A / D SIDESTEP     Q CAMCORDER"
-		var w := font.get_string_size(msg, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
-		_view.draw_string(font, Vector2((sz.x - w) / 2.0, sz.y - 120.0), msg, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.8, 0.8, 0.8, 0.85))
+		var w := font.get_string_size(msg, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+		_view.draw_string(font, Vector2((sz.x - w) / 2.0, sz.y - 120.0), msg, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.85, 0.90, 0.88, 0.88))
 
 
 func _quad(pj: Callable, pts: Array, col: Color) -> void:
@@ -304,11 +318,14 @@ func _draw_hall(pj: Callable) -> void:
 			else:
 				_quad(pj, [Vector3(X, 0, d0), Vector3(X, CEIL, d0), Vector3(X, CEIL, d1), Vector3(X, 0, d1)], _shade(Color(0.24, 0.15, 0.1), dm, e))
 
-		# Posts and arch beams at every slab boundary
+		# Posts, beams, and Moorish arch spandrels every 3rd slab
 		var bc := _shade(Color(0.12, 0.08, 0.05), dm, e)
 		_view.draw_line(pj.call(-HALF_W, 0, d0), pj.call(-HALF_W, CEIL, d0), bc, 4.0)
 		_view.draw_line(pj.call(HALF_W, 0, d0), pj.call(HALF_W, CEIL, d0), bc, 4.0)
 		_view.draw_line(pj.call(-HALF_W, CEIL, d0), pj.call(HALF_W, CEIL, d0), bc, 4.0)
+		if k % 3 == 0:
+			_quad(pj, [Vector3(-HALF_W, CEIL, d0), Vector3(-HALF_W + 0.55, CEIL, d0), Vector3(-HALF_W, CEIL - 0.65, d0)], bc)
+			_quad(pj, [Vector3(HALF_W, CEIL, d0), Vector3(HALF_W - 0.55, CEIL, d0), Vector3(HALF_W, CEIL - 0.65, d0)], bc)
 
 		# Kings and queens watch from the dark walls, one wall at a time.
 		if k % 2 == 1:
@@ -341,16 +358,17 @@ func _draw_portrait(pj: Callable, k: int, side: float, d0: float, d1: float, dm:
 	var pts: PackedVector2Array = quad.call(y0, y1, a, b)
 	var col := _shade(Color(1.1, 1.0, 0.95), dm, e)
 	_view.draw_polygon(pts, PackedColorArray([col, col, col, col]), uvs, tex)
-	# Blood runs down the wall from the bottom of the frame.
-	var drip := _shade(Color(0.45, 0.02, 0.02), dm, e)
+	# Animated crimson blood streaks running down from the frame
+	var drip := _shade(Color(0.48, 0.02, 0.02), dm, e)
 	for i in 3:
 		var dd := lerpf(a, b, 0.2 + 0.3 * i)
-		_view.draw_line(pj.call(X, y0 - 0.06, dd), pj.call(X, y0 - 0.06 - 0.25 - 0.15 * float(i % 2), dd), drip, 3.0)
-	# Red eyes wake as you pass, same trigger style as the armour.
+		var creep := fmod(_clock * (0.09 + 0.03 * float(i)) + float(k) * 0.2, 0.35)
+		_view.draw_line(pj.call(X, y0 - 0.06, dd), pj.call(X, y0 - 0.06 - 0.22 - creep - 0.12 * float(i % 2), dd), drip, 3.0)
+	# Red eyes wake and subtly track player horizontal position px
 	var near := clampf(1.0 - absf(dm) / 5.0, 0.0, 1.0)
 	if near > 0.2 and dm > 0.4:
 		var eye := Color(1.0, 0.1, 0.05, near * (0.5 + 0.5 * sin(_clock * 6.0 + float(k))))
-		var mid := (a + b) * 0.5
+		var mid := (a + b) * 0.5 + clampf(px * 0.05, -0.05, 0.05)
 		var r := maxf(_view.size.y * 0.9 / maxf(dm, 0.1) * 0.012, 1.5)
 		_view.draw_circle(pj.call(X, 1.62, mid - 0.11), r, eye)
 		_view.draw_circle(pj.call(X, 1.62, mid + 0.11), r, eye)

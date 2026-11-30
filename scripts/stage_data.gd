@@ -179,3 +179,12 @@ static func evidence_ids(n: int) -> Array:
 	if d.has("puzzle"):
 		out.append(d.puzzle.reward)
 	return out
+
+
+## Highest darkness level among zones containing pos: 0 lit, 1 faintly dark, 2 pitch black.
+static func dark_level_in_zones(pos: Vector2, zones: Array) -> int:
+	var level := 0
+	for z in zones:
+		if (z.rect as Rect2).has_point(pos):
+			level = maxi(level, int(z.level))
+	return level

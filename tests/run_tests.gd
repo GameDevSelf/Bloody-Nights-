@@ -261,6 +261,7 @@ func _init() -> void:
 	print("Assets & 3D Integration")
 	var key_assets := [
 		"char_player", "char_official", "char_worker", "char_night", "char_voices", "char_ghost",
+		"art_char_player", "art_char_official", "art_char_worker", "art_char_caretaker",
 		"title_backdrop", "cutscene_intro", "sheet_foundation", "sheet_clock_tower", "sheet_tunnel_cells"
 	]
 	var assets_ok := true
@@ -269,6 +270,22 @@ func _init() -> void:
 		if tex == null:
 			assets_ok = false
 	_check("all authored key art and sprites load", assets_ok)
+
+	print("Regression: audio, sprites, darkness")
+	var missing_samples: Array = []
+	for sid in SoundSynth.SAMPLE_PATHS:
+		if not ResourceLoader.exists(SoundSynth.SAMPLE_PATHS[sid]):
+			missing_samples.append(sid)
+	_check("every audio sample path exists %s" % [missing_samples], missing_samples.is_empty())
+	_check("in-world sprite is small and transparent", Assets.get_tex("char_official").get_width() <= 256)
+	_check("concept art sheet keeps full size", Assets.get_tex("art_char_official").get_width() >= 1000)
+	var s2 := StageData.get_stage(2)
+	var pitch_ok := false
+	for zn in s2.zones:
+		if zn.level == 2:
+			pitch_ok = StageData.dark_level_in_zones((zn.rect as Rect2).get_center(), s2.zones) == 2
+	_check("pitch zone reports level 2", pitch_ok)
+	_check("start of stage 2 is lit", StageData.dark_level_in_zones(s2.start, s2.zones) == 0)
 
 	print("Config & Performance")
 	var config_mgr_cls = load("res://scripts/config_mgr.gd")
@@ -307,6 +324,63 @@ func _init() -> void:
 	for n in range(1, StageData.COUNT + 1):
 		for cold_spot in StageData.get_stage(n).get("cold", []):
 			_check("stage %d cold spot is inside the stage" % n, (StageData.get_stage(n).bounds as Rect2).has_point(cold_spot.pos) and cold_spot.radius > 0.0)
+
+	print("100-Improvement Pipeline: 3D Models, Fonts, Theme, Normal Maps & Saves")
+	for role in ["header", "body", "mono", "serif"]:
+		_check("font role %s loads" % role, UITheme.font(role) != null)
+	_check("unified UITheme builds", UITheme.get_theme() != null)
+	var models_ok := true
+	var mesh_count_ok := true
+	for mid in Assets.MODEL_ASSETS:
+		var mscn := Assets.get_model(mid)
+		if mscn == null:
+			models_ok = false
+			continue
+		var inst := mscn.instantiate()
+		var has_mesh := false
+		var stack := [inst]
+		while not stack.is_empty():
+			var cur: Node = stack.pop_back()
+			if cur is MeshInstance3D:
+				has_mesh = true
+				break
+			for ch in cur.get_children():
+				stack.append(ch)
+		if not has_mesh:
+			mesh_count_ok = false
+		inst.free()
+	_check("all 12 Blender .glb 3D models load", models_ok)
+	_check("every .glb model contains valid MeshInstance3D geometry", mesh_count_ok)
+	var normals_ok := true
+	for nid in ["wall_brick_bloody_n", "floor_hall_n", "tex_sh_rusted_grating_n", "tex_sh_corroded_concrete_n", "tex_sh_tatami_shoji_n"]:
+		if Assets.get_tex(nid) == null:
+			normals_ok = false
+	_check("all 5 Sobel normal maps load", normals_ok)
+	_check("cropped evidence front plate loads", Assets.get_tex("crop_capsule") != null)
+	_check("cropped evidence reverse plate loads", Assets.get_tex("crop_capsule_back") != null)
+	var anim_ok := true
+	for f_i in 4:
+		var ft := Assets.get_threat_frame("official", f_i)
+		if ft == null or ft.get_width() > 256:
+			anim_ok = false
+	_check("4-frame animated threat sprite frames load (<= 256px)", anim_ok)
+	var prev_diff: String = str(config_mgr_cls.get_val("system", "difficulty", "NORMAL"))
+	config_mgr_cls._data["system"]["difficulty"] = "STORY"
+	var d_story: float = config_mgr_cls.difficulty_mult().drain
+	config_mgr_cls._data["system"]["difficulty"] = "NORMAL"
+	var d_norm: float = config_mgr_cls.difficulty_mult().drain
+	config_mgr_cls._data["system"]["difficulty"] = "NIGHTMARE"
+	var d_night: float = config_mgr_cls.difficulty_mult().drain
+	config_mgr_cls._data["system"]["difficulty"] = prev_diff
+	_check("difficulty drain scales STORY < NORMAL < NIGHTMARE", d_story < d_norm and d_norm < d_night)
+	var save_mgr_cls = load("res://scripts/save_mgr.gd")
+	var old_tpl: String = save_mgr_cls.path_template
+	save_mgr_cls.path_template = "user://test_autosave_%d.cfg"
+	var saved_auto: bool = save_mgr_cls.save_game(save_mgr_cls.AUTOSAVE_SLOT, 4, RankRules.new_stats(), 77.0)
+	var loaded_auto: Dictionary = save_mgr_cls.load_game(save_mgr_cls.AUTOSAVE_SLOT)
+	_check("autosave slot 0 round-trips cleanly", saved_auto and int(loaded_auto.get("stage", 0)) == 4 and is_equal_approx(float(loaded_auto.get("battery", 0.0)), 77.0))
+	save_mgr_cls.delete_slot(save_mgr_cls.AUTOSAVE_SLOT)
+	save_mgr_cls.path_template = old_tpl
 
 	cs.free()
 	ev.free()

@@ -10,15 +10,12 @@ var photographer: Node
 var _hud_layer: CanvasLayer
 var _status_label: Label
 var _action_label: Label
-var _target_pos: Vector2 = Vector2.ZERO
-var _current_target_name := "INIT"
-var _action_cooldown := 0.0
 var _photo_wait := 0.0
-var _is_fleeing := false
-var _corridor_step := 0.0
+var _corridor_walking := false
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_setup_hud()
 	main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
@@ -30,9 +27,8 @@ func _ready() -> void:
 	_status_label.text = "[AUTONOMOUS AGENT ONLINE] Initiating Investigation..."
 	_action_label.text = "Bypassing Menu -> Starting Game"
 
-	# Launch new game
 	main.start_new_game()
-	await get_tree().create_timer(0.8).timeout
+	await get_tree().create_timer(0.4).timeout
 
 
 func _setup_hud() -> void:
@@ -76,14 +72,29 @@ func _physics_process(delta: float) -> void:
 	if main == null or player == null:
 		return
 
+	# Release synthesized corridor walk key once we leave corridor mode
+	if main.mode != main.Mode.CORRIDOR and _corridor_walking:
+		Input.action_release("move_up")
+		_corridor_walking = false
+
+	# Dismiss blocking modals (cutscenes, item inspection, dialogue, endings)
+	if main.get("cutscene_mgr") and main.cutscene_mgr.visible:
+		main.cutscene_mgr._step_idx += 1
+		main.cutscene_mgr._present_step()
+		return
+	if main.get("item_inspection") and main.item_inspection.visible:
+		main.item_inspection._on_confirm_pressed()
+		return
+	if main.dialogue and main.dialogue.open:
+		main.dialogue.advance()
+		return
+	if main.mode == main.Mode.ENDING:
+		main._on_accept()
+		return
+
 	# Handle Corridor mode (between stages)
 	if main.mode == main.Mode.CORRIDOR:
 		_process_corridor(delta)
-		return
-
-	# Handle Dialogue or screens blocking
-	if main.dialogue and main.dialogue.open:
-		main.dialogue.advance()
 		return
 
 	if main.mode != main.Mode.PLAYING or main.stage == null:
@@ -93,15 +104,16 @@ func _physics_process(delta: float) -> void:
 		main.stage_number, Evidence.count(), int(CameraState.battery)
 	]
 
-	# 1. Threat Evasion: Check nearby threats
+	# 1. Threat Evasion: Check nearby threats (all stage.threats are hostile)
 	var threats: Array = main.stage.threats
 	var near_threat: Node2D = null
+	var nearest_dist := 180.0
 	for t in threats:
-		if is_instance_valid(t) and not t.harmless:
+		if is_instance_valid(t):
 			var d: float = player.global_position.distance_to(t.global_position)
-			if d < 180.0:
+			if d < nearest_dist:
+				nearest_dist = d
 				near_threat = t
-				break
 
 	if near_threat:
 		_handle_threat_evasion(near_threat, delta)
@@ -109,32 +121,38 @@ func _physics_process(delta: float) -> void:
 	elif player.is_hiding:
 		player.toggle_hide()
 
-	# 2. Evidence Gathering: Find next capturable anomaly
-	var target_anomaly: Node2D = null
-	for a in main.stage.anomalies:
-		if is_instance_valid(a) and a.can_capture():
-			target_anomaly = a
-			break
-
-	if target_anomaly:
-		_handle_anomaly_hunt(target_anomaly, delta)
-		return
-
-	# 3. Battery Pickups if low
-	if CameraState.battery < 40.0 and not main.stage._pickups.is_empty():
-		var p_pos: Vector2 = main.stage._pickups[0]
+	# 2. Battery Pickups if low
+	var pickups: Array = main.stage.pickups()
+	if CameraState.battery < 40.0 and not pickups.is_empty():
+		var p_pos: Vector2 = pickups[0]
 		_action_label.text = "Target: Low Battery -> Moving to Battery Pickup"
 		_steer_towards(p_pos, true, delta)
 		return
 
-	# 4. Puzzle solve if present
+	# 3. Solve Stage 3 photo puzzle in exact required order
 	if main.stage.data.has("puzzle") and not main.stage.puzzle_done:
-		_action_label.text = "Target: Stage Puzzle -> Solving photo sequence"
-		# Photograph puzzle anomaly
-		for a in main.stage.anomalies:
-			if a.kind == "puzzle":
-				_handle_anomaly_hunt(a, delta)
-				return
+		var order: Array = main.stage.data.puzzle.order
+		if main.stage.puzzle_progress < order.size():
+			var needed_idx: int = order[main.stage.puzzle_progress]
+			for a in main.stage.anomalies:
+				if is_instance_valid(a) and a.kind == "frame" and a.puzzle_index == needed_idx:
+					_action_label.text = "Target: Puzzle Frame %d (%d/%d)" % [needed_idx, main.stage.puzzle_progress + 1, order.size()]
+					_handle_anomaly_hunt(a, delta)
+					return
+
+	# 4. Evidence Gathering: Find nearest capturable non-frame anomaly whose requirements are met
+	var target_anomaly: Node2D = null
+	var best_anom_dist := INF
+	for a in main.stage.anomalies:
+		if is_instance_valid(a) and a.kind != "frame" and a.can_capture() and (a.req <= 0 or Evidence.count() >= a.req):
+			var d: float = player.global_position.distance_to(a.global_position)
+			if d < best_anom_dist:
+				best_anom_dist = d
+				target_anomaly = a
+
+	if target_anomaly:
+		_handle_anomaly_hunt(target_anomaly, delta)
+		return
 
 	# 5. Move to Stage Exit
 	var exit_rect: Rect2 = main.stage.data.exit
@@ -149,7 +167,6 @@ func _handle_threat_evasion(threat: Node2D, delta: float) -> void:
 	var dist: float = player.global_position.distance_to(threat.global_position)
 	_action_label.text = "DANGER! Threat detected (Dist: %d) -> EVADING" % int(dist)
 
-	# If hiding spot nearby, hide!
 	var spots := get_tree().get_nodes_in_group("hiding_spot")
 	for s in spots:
 		var s_pos: Vector2 = (s as Node2D).global_position
@@ -160,7 +177,6 @@ func _handle_threat_evasion(threat: Node2D, delta: float) -> void:
 				_action_label.text = "HIDING IN LOCKER // Waiting for threat to pass..."
 				return
 
-	# Otherwise run away from threat
 	if CameraState.raised:
 		CameraState.set_raised(false)
 	var away_dir := (player.global_position - threat.global_position).normalized()
@@ -172,24 +188,20 @@ func _handle_anomaly_hunt(anomaly: Node2D, delta: float) -> void:
 	var dist: float = player.global_position.distance_to(anomaly.global_position)
 
 	if dist > 110.0:
-		_action_label.text = "Tracking Anomaly '%s' (Dist: %d) -> Approaching" % [anomaly.evidence_id, int(dist)]
+		_action_label.text = "Tracking Anomaly '%s' (Dist: %d) -> Approaching" % [anomaly.evidence_id if anomaly.evidence_id != "" else anomaly.kind, int(dist)]
 		if CameraState.raised and dist > 160.0:
 			CameraState.set_raised(false)
 		_steer_towards(anomaly.global_position, true, delta)
 		_photo_wait = 0.0
 	else:
-		# In photo range!
 		_action_label.text = "In Photo Range -> Engaging Camcorder Night Vision"
 		if not CameraState.raised:
 			CameraState.set_raised(true)
 			_photo_wait = 0.0
 
 		_photo_wait += delta
-		# Small adjustment to face anomaly directly
-		var aim_target := anomaly.global_position
-		_steer_towards(aim_target, false, delta)
+		_steer_towards(anomaly.global_position, false, delta)
 
-		# Wait a fraction of a second for camera focus
 		if _photo_wait >= 0.45:
 			_action_label.text = "SNAPPING PHOTO OF ANOMALY -> [EVIDENCE CAPTURED]"
 			if photographer and photographer.has_method("take_photo"):
@@ -198,7 +210,7 @@ func _handle_anomaly_hunt(anomaly: Node2D, delta: float) -> void:
 			CameraState.set_raised(false)
 
 
-func _steer_towards(target: Vector2, run: bool, delta: float) -> void:
+func _steer_towards(target: Vector2, run: bool, _delta: float) -> void:
 	var diff := target - player.global_position
 	if diff.length() < 6.0:
 		player.velocity = Vector2.ZERO
@@ -212,22 +224,29 @@ func _steer_towards(target: Vector2, run: bool, delta: float) -> void:
 		for w in main.stage.data.walls:
 			var wr: Rect2 = w as Rect2
 			if wr.grow(16.0).has_point(test_pos):
-				# Steer perpendicularly around wall
 				var normal := (player.global_position - wr.get_center()).normalized()
 				desired_dir = (desired_dir + normal * 1.5).normalized()
 				break
+
+	if main.get("fp_view") and main.fp_view.active:
+		main.fp_view.target_view_angle = desired_dir.angle()
 
 	var spd := Movement.speed(run, CameraState.raised)
 	player.velocity = desired_dir * spd
 	player.move_and_slide()
 
 
-func _process_corridor(delta: float) -> void:
+func _process_corridor(_delta: float) -> void:
 	_status_label.text = "[AI AUTOPILOT] Haunted Palace Corridor Transition"
-	_action_label.text = "Navigating royal hallway past weeping portraits..."
+	_action_label.text = "Walking forward down the corridor..."
 
-	# Synthesize forward movement key for corridor
-	Input.action_press("move_right")
-	_corridor_step += delta
-	if _corridor_step > 5.0:
-		_corridor_step = 0.0
+	if not _corridor_walking:
+		Input.action_press("move_up")
+		_corridor_walking = true
+
+	if main.corridor and main.corridor.ghost_alive:
+		var gap: float = CorridorRules.GHOST_Z - main.corridor.z
+		if gap >= 2.5 and gap <= 9.0:
+			CameraState.set_raised(true)
+			main.corridor.take_photo()
+			CameraState.set_raised(false)

@@ -4,19 +4,26 @@ extends CanvasLayer
 
 signal start_requested
 signal prologue_requested
+signal load_requested
+signal config_requested
+signal chapter_requested(stage_num: int)
 
-enum MenuState { DASHBOARD, DOSSIER, RECORDS, CONTROLS, PROLOGUE, ENDING }
+enum MenuState { DASHBOARD, DOSSIER, RECORDS, CONTROLS, PROLOGUE, ENDING, CHAPTERS }
 
 var state: MenuState = MenuState.DASHBOARD
 
 # Root containers
 var _bg: ColorRect
 var _dashboard_ui: Control
+var _title_fx: Control
 var _dossier_ui: Control
 var _records_ui: Control
 var _controls_ui: Control
+var _chapters_ui: Control
 var _prologue_ui: Control
 var _ending_ui: Control
+var _ending_rank_stamp: Label
+var _last_hover_ms := 0
 
 # Legacy / test compatibility fields
 var _card: Label
@@ -27,11 +34,14 @@ var _prompt: Label
 
 # Dashboard interactive elements
 var _menu_buttons: Array[Button] = []
+var _menu_subs: Array[String] = []
 var _selected_index := 0
 var _timecode := 0.0
 var _rec_label: Label
 var _rec_dot: ColorRect
 var _vhs_timer := 0.0
+var _stat_ev_label: Label
+var _menu_desc_label: Label
 
 # Prologue animation state
 var _prologue_step := 0
@@ -57,6 +67,7 @@ func _ready() -> void:
 	_build_dossier_ui()
 	_build_records_ui()
 	_build_controls_ui()
+	_build_chapters_ui()
 	_build_prologue_ui()
 	_build_ending_ui()
 	_build_stage_card()
@@ -79,6 +90,8 @@ func _hide_submenus() -> void:
 	_dossier_ui.visible = false
 	_records_ui.visible = false
 	_controls_ui.visible = false
+	if _chapters_ui:
+		_chapters_ui.visible = false
 	_prologue_ui.visible = false
 	_ending_ui.visible = false
 
@@ -90,16 +103,25 @@ func _build_dashboard_ui() -> void:
 	_dashboard_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_bg.add_child(_dashboard_ui)
 
-	# 1. Subtle palace hall backdrop with dark horror grading
-	var hall_tex := load("res://assets/palace_hall.png") as Texture2D
+	# 1. Authored Menara Sultan Abdul Samad backdrop (fallback to palace hall)
+	var hall_tex: Texture2D = Assets.get_tex("title_backdrop")
+	if hall_tex == null and ResourceLoader.exists("res://assets/palace_hall.png"):
+		hall_tex = load("res://assets/palace_hall.png") as Texture2D
 	if hall_tex:
 		var bg_pic := TextureRect.new()
 		bg_pic.texture = hall_tex
 		bg_pic.set_anchors_preset(Control.PRESET_FULL_RECT)
 		bg_pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		bg_pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		bg_pic.modulate = Color(0.25, 0.28, 0.35, 0.45)
+		bg_pic.modulate = Color(0.55, 0.58, 0.65, 0.62)
 		_dashboard_ui.add_child(bg_pic)
+
+	# Animated monsoon rain & trembling 10:13 clock watermark behind dashboard UI
+	_title_fx = Control.new()
+	_title_fx.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_title_fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_title_fx.draw.connect(_draw_title_fx)
+	_dashboard_ui.add_child(_title_fx)
 
 	# 2. Top Outlast Camcorder Bar
 	var top_bar := PanelContainer.new()
@@ -151,43 +173,60 @@ func _build_dashboard_ui() -> void:
 	bat_label.add_theme_color_override("font_color", Color(0.85, 0.95, 1.0))
 	top_hbox.add_child(bat_label)
 
-	# 3. Left Persona 3 Angular Menu Options
+	# 3. Left Persona 3 Angular Menu Options (proportional anchors + authored title logo)
 	var left_box := VBoxContainer.new()
-	left_box.position = Vector2(80, 110)
-	left_box.custom_minimum_size = Vector2(460, 480)
-	left_box.add_theme_constant_override("separation", 14)
+	left_box.theme = UITheme.get_theme()
+	left_box.anchor_left = 0.06
+	left_box.anchor_top = 0.12
+	left_box.anchor_right = 0.44
+	left_box.anchor_bottom = 0.94
+	left_box.add_theme_constant_override("separation", 9)
 	_dashboard_ui.add_child(left_box)
 
-	var title_lbl := Label.new()
-	title_lbl.text = "BLOODY NIGHTS"
-	title_lbl.add_theme_font_size_override("font_size", 48)
-	title_lbl.add_theme_color_override("font_color", Color(0.92, 0.12, 0.12))
-	title_lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 1))
-	title_lbl.add_theme_constant_override("outline_size", 8)
-	left_box.add_child(title_lbl)
+	var logo_tex := Assets.get_tex("title_logo")
+	if logo_tex:
+		var logo_rect := TextureRect.new()
+		logo_rect.texture = logo_tex
+		logo_rect.custom_minimum_size = Vector2(380, 92)
+		logo_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		logo_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
+		left_box.add_child(logo_rect)
+	else:
+		var title_lbl := Label.new()
+		title_lbl.text = "BLOODY NIGHTS"
+		title_lbl.add_theme_font_override("font", UITheme.font("header"))
+		title_lbl.add_theme_font_size_override("font_size", 46)
+		title_lbl.add_theme_color_override("font_color", Color(0.92, 0.12, 0.12))
+		left_box.add_child(title_lbl)
 
 	var sub_lbl := Label.new()
-	sub_lbl.text = "MALAY COLONIAL HORROR // THE HIDDEN HOUR"
-	sub_lbl.add_theme_font_size_override("font_size", 15)
-	sub_lbl.add_theme_color_override("font_color", Color(0.4, 0.85, 1.0))
+	sub_lbl.text = "MENARA SULTAN ABDUL SAMAD // THE 25TH HOUR"
+	sub_lbl.add_theme_font_override("font", UITheme.font("mono"))
+	sub_lbl.add_theme_font_size_override("font_size", 14)
+	sub_lbl.add_theme_color_override("font_color", Color(0.42, 0.88, 1.0))
 	left_box.add_child(sub_lbl)
 
 	var separator := HSeparator.new()
-	separator.custom_minimum_size = Vector2(0, 10)
+	separator.custom_minimum_size = Vector2(0, 6)
 	left_box.add_child(separator)
 
 	# Persona 3 Skewed Buttons
 	var buttons_data := [
 		{"id": "play", "text": "ENTER THE PALACE", "sub": "Begin the investigation at 10:13 PM"},
 		{"id": "prologue", "text": "OPENING PROLOGUE", "sub": "Replay the clock tower transformation"},
+		{"id": "chapters", "text": "CHAPTER ARCHIVE", "sub": "Replay individual wings (unlocked on first clear)"},
 		{"id": "dossier", "text": "CASE DOSSIER", "sub": "Official records vs photographed evidence"},
 		{"id": "records", "text": "RANKINGS & STATS", "sub": "Best score, investigation rank and times"},
 		{"id": "controls", "text": "HOW TO PLAY & CONTROLS", "sub": "Camera POV, hiding spots, and keybinds"},
+		{"id": "load", "text": "LOAD ARCHIVE", "sub": "Restore a saved investigation"},
+		{"id": "config", "text": "SYSTEM CONFIG", "sub": "Difficulty, palette, audio, 3D & keybinds"},
 	]
 
 	_menu_buttons.clear()
+	_menu_subs.clear()
 	for i in buttons_data.size():
 		var b_data: Dictionary = buttons_data[i]
+		_menu_subs.append(b_data.sub)
 		var btn := _create_p3_button(b_data.text, b_data.sub, i)
 		left_box.add_child(btn)
 		_menu_buttons.append(btn)
@@ -218,16 +257,11 @@ func _build_dashboard_ui() -> void:
 	dossier_hdr.add_theme_color_override("font_color", Color(0.35, 1.0, 0.6))
 	rp_vbox.add_child(dossier_hdr)
 
-	var best_score := Records.best()
-	var best_rank := RankRules.rank(best_score) if best_score > 0 else "—"
-
-	var stat_ev := Label.new()
-	stat_ev.text = "ARCHIVE STATUS:\n- Target: Menara Sultan Abdul Samad\n- Clock Tower: Jammed at 10:13 PM\n- Evidence Discovered: %d / %d\n- High Score: %d pts\n- Current Rank: [ %s ]" % [
-		Evidence.count(), Evidence.total(), best_score, best_rank
-	]
-	stat_ev.add_theme_font_size_override("font_size", 15)
-	stat_ev.add_theme_color_override("font_color", Color(0.85, 0.92, 0.96))
-	rp_vbox.add_child(stat_ev)
+	_stat_ev_label = Label.new()
+	_stat_ev_label.add_theme_font_size_override("font_size", 15)
+	_stat_ev_label.add_theme_color_override("font_color", Color(0.85, 0.92, 0.96))
+	rp_vbox.add_child(_stat_ev_label)
+	_refresh_dashboard_stats()
 
 	var separator2 := HSeparator.new()
 	rp_vbox.add_child(separator2)
@@ -239,28 +273,39 @@ func _build_dashboard_ui() -> void:
 	notice_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rp_vbox.add_child(notice_lbl)
 
+	var separator3 := HSeparator.new()
+	rp_vbox.add_child(separator3)
+
+	_menu_desc_label = Label.new()
+	_menu_desc_label.text = "> " + (_menu_subs[0] if not _menu_subs.is_empty() else "")
+	_menu_desc_label.add_theme_font_size_override("font_size", 14)
+	_menu_desc_label.add_theme_color_override("font_color", Color(0.45, 0.90, 1.0))
+	_menu_desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rp_vbox.add_child(_menu_desc_label)
+
 
 func _create_p3_button(text: String, sub: String, index: int) -> Button:
 	var btn := Button.new()
 	btn.text = text
 	btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	btn.custom_minimum_size = Vector2(440, 54)
-	btn.add_theme_font_size_override("font_size", 18)
+	btn.custom_minimum_size = Vector2(440, 44)
+	btn.add_theme_font_override("font", UITheme.font("header"))
+	btn.add_theme_font_size_override("font_size", 16)
 
 	var normal_st := StyleBoxFlat.new()
 	normal_st.bg_color = Color(0.03, 0.08, 0.22, 0.92)
 	normal_st.border_color = Color(0.2, 0.65, 0.85)
 	normal_st.set_border_width_all(2)
 	normal_st.skew = Vector2(-0.12, 0.0)
-	normal_st.set_content_margin_all(10)
-	normal_st.content_margin_left = 24
+	normal_st.set_content_margin_all(8)
+	normal_st.content_margin_left = 22
 
 	var hover_st := StyleBoxFlat.new()
-	hover_st.bg_color = Color(0.45, 0.08, 0.08, 0.95)
+	hover_st.bg_color = Color(0.45, 0.08, 0.08, 0.96)
 	hover_st.border_color = Color(0.35, 1.0, 0.6)
 	hover_st.set_border_width_all(3)
 	hover_st.skew = Vector2(-0.12, 0.0)
-	hover_st.set_content_margin_all(10)
+	hover_st.set_content_margin_all(8)
 	hover_st.content_margin_left = 32
 
 	btn.add_theme_stylebox_override("normal", normal_st)
@@ -271,7 +316,17 @@ func _create_p3_button(text: String, sub: String, index: int) -> Button:
 
 	btn.mouse_entered.connect(func() -> void:
 		_selected_index = index
-		CameraState.sound.emit("blip")
+		if _menu_desc_label:
+			_menu_desc_label.text = "> " + sub
+		var now := Time.get_ticks_msec()
+		if now - _last_hover_ms >= 40:
+			_last_hover_ms = now
+			CameraState.sound.emit("blip")
+	)
+	btn.focus_entered.connect(func() -> void:
+		_selected_index = index
+		if _menu_desc_label:
+			_menu_desc_label.text = "> " + sub
 	)
 	btn.pressed.connect(func() -> void: _on_menu_item_selected(index))
 	return btn
@@ -284,12 +339,94 @@ func _on_menu_item_selected(index: int) -> void:
 			start_requested.emit()
 		1: # Prologue animation
 			play_prologue(func() -> void: show_title())
-		2: # Dossier
+		2: # Chapter archive replay
+			_show_chapters()
+		3: # Dossier
 			_show_dossier()
-		3: # Records
+		4: # Records
 			_show_records()
-		4: # Controls
+		5: # Controls
 			_show_controls()
+		6: # Load archive
+			load_requested.emit()
+		7: # System config
+			config_requested.emit()
+
+
+func _draw_title_fx() -> void:
+	var sz := _title_fx.size
+	# Subtle drifting monsoon rain streaks
+	for i in 36:
+		var rx := fmod(float(i) * 41.0 + _timecode * 95.0, sz.x)
+		var ry := fmod(float(i) * 73.0 + _timecode * 420.0, sz.y)
+		_title_fx.draw_line(Vector2(rx, ry), Vector2(rx - 4.0, ry + 26.0), Color(0.55, 0.72, 0.88, 0.14), 1.0)
+	# Trembling 10:13 PM Dark Hour clock watermark in lower right
+	var jitter := Vector2(sin(_timecode * 29.0) * 1.5, cos(_timecode * 37.0) * 1.0)
+	var f := UITheme.font("mono")
+	_title_fx.draw_string(f, Vector2(sz.x - 245.0, sz.y - 26.0) + jitter, "CLOCK JAMMED // 22:13:00", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.95, 0.25, 0.22, 0.65))
+
+
+func _build_chapters_ui() -> void:
+	_chapters_ui = Control.new()
+	_chapters_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_chapters_ui.visible = false
+	_bg.add_child(_chapters_ui)
+
+	var p := PanelContainer.new()
+	p.theme = UITheme.get_theme()
+	p.set_anchors_preset(Control.PRESET_CENTER)
+	p.custom_minimum_size = Vector2(720, 480)
+	p.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	p.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_chapters_ui.add_child(p)
+
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 12)
+	p.add_child(vb)
+
+	var h := Label.new()
+	h.text = "CHAPTER ARCHIVE — WING SELECT"
+	h.add_theme_font_override("font", UITheme.font("header"))
+	h.add_theme_font_size_override("font_size", 24)
+	h.add_theme_color_override("font_color", Color(0.35, 1.0, 0.65))
+	vb.add_child(h)
+
+	var note := Label.new()
+	note.name = "ChapterNote"
+	note.add_theme_font_override("font", UITheme.font("mono"))
+	note.add_theme_font_size_override("font_size", 13)
+	vb.add_child(note)
+
+	for s_i in range(1, StageData.COUNT + 1):
+		var sd := StageData.get_stage(s_i)
+		var b := Button.new()
+		b.name = "StageBtn_%d" % s_i
+		b.text = "%s — %s" % [sd.title, sd.subtitle]
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.custom_minimum_size = Vector2(0, 42)
+		var sn := s_i
+		b.pressed.connect(func(): chapter_requested.emit(sn))
+		vb.add_child(b)
+
+	var back_b := Button.new()
+	back_b.text = "BACK TO DASHBOARD (Esc)"
+	back_b.pressed.connect(func(): show_title())
+	vb.add_child(back_b)
+
+
+func _show_chapters() -> void:
+	state = MenuState.CHAPTERS
+	_hide_submenus()
+	_chapters_ui.visible = true
+	var unlocked := Records.is_cleared()
+	var nlbl: Label = _chapters_ui.find_child("ChapterNote", true, false)
+	if nlbl:
+		nlbl.text = "ALL 6 WINGS UNLOCKED FOR EVIDENCE HUNTING" if unlocked else "STAGE 1 AVAILABLE — COMPLETE ANY ENDING TO UNLOCK ALL 6 WINGS"
+		nlbl.add_theme_color_override("font_color", Color(0.4, 0.95, 0.65) if unlocked else Color(0.95, 0.55, 0.45))
+	for s_i in range(1, StageData.COUNT + 1):
+		var b: Button = _chapters_ui.find_child("StageBtn_%d" % s_i, true, false)
+		if b:
+			b.disabled = (not unlocked and s_i > 1)
 
 
 # ---------------- Dossier Sub-Menu ----------------
@@ -528,7 +665,7 @@ func _build_prologue_ui() -> void:
 	vb.add_child(_prologue_text)
 
 	var skip_lbl := Label.new()
-	skip_lbl.text = "Press Space or Enter to skip"
+	skip_lbl.text = "Enter / Click: Next     Esc: Skip Prologue"
 	skip_lbl.add_theme_font_size_override("font_size", 13)
 	skip_lbl.add_theme_color_override("font_color", Color(0.6, 0.7, 0.8, 0.8))
 	skip_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -558,22 +695,27 @@ func play_prologue(on_finish: Callable) -> void:
 func _advance_prologue_step() -> void:
 	_prologue_step += 1
 	_prologue_timer = 0.0
+	if _prologue_art:
+		_prologue_art.pivot_offset = _prologue_art.size * 0.5
+		_prologue_art.scale = Vector2(1.0, 1.0)
+		create_tween().tween_property(_prologue_art, "scale", Vector2(1.06, 1.06), 5.2).set_trans(Tween.TRANS_SINE)
 
 	match _prologue_step:
 		1: # Scene 1: Arrival at Sultan Abdul Samad Building (22:11 PM)
-			_prologue_art.texture = load("res://assets/palace_hall.png")
-			_prologue_art.modulate = Color(0.35, 0.45, 0.55, 0.85)
+			_prologue_art.texture = Assets.get_tex("cutscene_intro")
+			_prologue_art.modulate = Color(0.82, 0.86, 0.95, 0.95)
 			_prologue_sub.text = "OCTOBER 13 — 22:11 PM // MENARA SULTAN ABDUL SAMAD"
 			_prologue_text.text = "You were hired as a freelance documentation photographer. The historic Sultan Abdul Samad Building is scheduled for government archive closure.\n\nYour task: document every corridor before midnight."
 			CameraState.sound.emit("blip")
 		2: # Scene 2: The Locked Gates (22:12 PM)
-			_prologue_art.modulate = Color(0.25, 0.2, 0.25, 0.9)
+			_prologue_art.texture = Assets.get_tex("cutscene_hall")
+			_prologue_art.modulate = Color(0.75, 0.72, 0.80, 0.95)
 			_prologue_sub.text = "22:12 PM // THE LOCKED PERIMETER"
 			_prologue_text.text = "The caretaker handed you the master key, pale and trembling.\n\n'Do not stay past ten,' he whispered. 'And whatever you do, never enter the clock tower.'\n\nHe chained the iron gates behind you from the outside. You are locked in."
 			CameraState.sound.emit("door")
 		3: # Scene 3: 10:13 PM - The Hidden Hour Strikes
-			_prologue_art.texture = load("res://assets/3d/wall_brick.png")
-			_prologue_art.modulate = Color(0.7, 0.15, 0.15, 0.95)
+			_prologue_art.texture = Assets.get_tex("cutscene_clock")
+			_prologue_art.modulate = Color(0.95, 0.55, 0.55, 0.98)
 			_prologue_sub.text = "22:13:00 PM // ANOMALY DETECTED — THE 25TH HOUR"
 			_prologue_text.text = "A deep bell tolls from the clock tower. The mechanism freezes.\n\nModern time ceases. Plaster cracks away, exposing century-old blood-stained brick. The 25th Hour has begun."
 			CameraState.sound.emit("bell")
@@ -581,8 +723,8 @@ func _advance_prologue_step() -> void:
 			CameraState.impact.emit(0.85)
 			_flash_screen(Color(0.8, 0.1, 0.1, 0.85))
 		4: # Scene 4: The Palace Reshapes
-			_prologue_art.texture = load("res://assets/portrait_king.png")
-			_prologue_art.modulate = Color(0.85, 0.75, 0.75, 0.95)
+			_prologue_art.texture = Assets.get_tex("cutscene_tunnel")
+			_prologue_art.modulate = Color(0.88, 0.82, 0.84, 0.96)
 			_prologue_sub.text = "INSIDE THE TOWER // THE FORBIDDEN RECORD"
 			_prologue_text.text = "Ancient Malay royal portraits bleed down the walls. Two workers buried alive during construction replay their final moments.\n\nThe official record erased them. Only your camcorder can reveal the truth."
 			CameraState.sound.emit("creak")
@@ -590,8 +732,8 @@ func _advance_prologue_step() -> void:
 			CameraState.impact.emit(0.6)
 			_flash_screen(Color(1, 1, 1, 0.7))
 		5: # Scene 5: Power on night vision & begin
-			_prologue_art.texture = load("res://assets/palace_hall.png")
-			_prologue_art.modulate = Color(0.2, 0.9, 0.45, 0.95)
+			_prologue_art.texture = Assets.get_tex("cutscene_sealed")
+			_prologue_art.modulate = Color(0.55, 1.0, 0.72, 0.96)
 			_prologue_sub.text = "CAMCORDER ONLINE // NIGHT VISION ACTIVE"
 			_prologue_text.text = "Turn on the viewfinder. Photograph the evidence. Escape the cycle.\n\nBEGIN INVESTIGATION."
 			CameraState.sound.emit("shutter")
@@ -632,19 +774,29 @@ func _build_ending_ui() -> void:
 	_ending_ui.add_child(box)
 
 	_title = Label.new()
+	_title.add_theme_font_override("font", UITheme.font("header"))
 	_title.add_theme_font_size_override("font_size", 42)
 	_title.add_theme_color_override("font_color", Color(0.9, 0.15, 0.15))
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_title)
 
+	_ending_rank_stamp = Label.new()
+	_ending_rank_stamp.add_theme_font_override("font", UITheme.font("header"))
+	_ending_rank_stamp.add_theme_font_size_override("font_size", 26)
+	_ending_rank_stamp.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
+	_ending_rank_stamp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_ending_rank_stamp)
+
 	_body = Label.new()
+	_body.add_theme_font_override("font", UITheme.font("serif"))
 	_body.add_theme_font_size_override("font_size", 18)
 	_body.add_theme_color_override("font_color", Color(0.85, 0.88, 0.92))
 	_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_body)
 
 	_prompt = Label.new()
+	_prompt.add_theme_font_override("font", UITheme.font("mono"))
 	_prompt.add_theme_font_size_override("font_size", 16)
 	_prompt.add_theme_color_override("font_color", Color(0.4, 0.9, 0.6))
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -655,14 +807,35 @@ func _build_stage_card() -> void:
 	_card = Label.new()
 	_card.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_card.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_card.position.y = 28
+	_card.position.y = 42
 	_card.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_card.add_theme_font_size_override("font_size", 22)
-	_card.add_theme_color_override("font_color", Color(0.85, 0.8, 0.8))
+	_card.add_theme_font_override("font", UITheme.font("header"))
+	_card.add_theme_font_size_override("font_size", 20)
+	_card.add_theme_color_override("font_color", Color(0.94, 0.92, 0.90))
 	_card.add_theme_color_override("font_outline_color", Color(0, 0, 0, 1))
-	_card.add_theme_constant_override("outline_size", 6)
+	_card.add_theme_constant_override("outline_size", 5)
+	var ban := StyleBoxFlat.new()
+	ban.bg_color = Color(0.02, 0.03, 0.06, 0.78)
+	ban.border_color = Color(0.75, 0.14, 0.14, 0.9)
+	ban.border_width_top = 2
+	ban.border_width_bottom = 2
+	ban.content_margin_left = 28
+	ban.content_margin_right = 28
+	ban.content_margin_top = 8
+	ban.content_margin_bottom = 8
+	_card.add_theme_stylebox_override("normal", ban)
 	_card.modulate.a = 0.0
 	add_child(_card)
+
+
+func _refresh_dashboard_stats() -> void:
+	if _stat_ev_label == null:
+		return
+	var best_score := Records.best()
+	var best_rank := RankRules.rank(best_score) if best_score > 0 else "—"
+	_stat_ev_label.text = "ARCHIVE STATUS:\n- Target: Menara Sultan Abdul Samad\n- Clock Tower: Jammed at 10:13 PM\n- Evidence Discovered: %d / %d\n- High Score: %d pts\n- Current Rank: [ %s ]" % [
+		Evidence.count(), Evidence.total(), best_score, best_rank
+	]
 
 
 func show_title() -> void:
@@ -670,6 +843,13 @@ func show_title() -> void:
 	_bg.visible = true
 	_hide_submenus()
 	_dashboard_ui.visible = true
+	_refresh_dashboard_stats()
+	# Staggered Persona 3 kinetic button entrance
+	for i in _menu_buttons.size():
+		var b := _menu_buttons[i]
+		b.modulate.a = 0.0
+		var tw := create_tween()
+		tw.tween_property(b, "modulate:a", 1.0, 0.18).set_delay(float(i) * 0.035).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 	if _card_tween:
 		_card_tween.kill()
 	_card.modulate.a = 0.0
@@ -680,6 +860,16 @@ func show_text(title: String, body: String, prompt: String) -> void:
 	_title.text = title
 	_body.text = body
 	_prompt.text = prompt
+	if _ending_rank_stamp:
+		var best_r := RankRules.rank(Records.best()) if Records.best() > 0 else "D"
+		_ending_rank_stamp.text = "[ ARCHIVE EVALUATION // RANK %s ]" % best_r
+		_ending_rank_stamp.pivot_offset = Vector2(200, 18)
+		_ending_rank_stamp.scale = Vector2(2.0, 2.0)
+		_ending_rank_stamp.modulate.a = 0.0
+		var stw := create_tween()
+		stw.set_parallel(true)
+		stw.tween_property(_ending_rank_stamp, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		stw.tween_property(_ending_rank_stamp, "modulate:a", 1.0, 0.25)
 	_bg.visible = true
 	_hide_submenus()
 	_ending_ui.visible = true
@@ -702,6 +892,8 @@ func _process(delta: float) -> void:
 		return
 
 	_timecode += delta
+	if _title_fx and _dashboard_ui.visible:
+		_title_fx.queue_redraw()
 	# Blinking red recording indicator
 	if _rec_dot:
 		_rec_dot.modulate.a = 1.0 if fmod(_timecode, 1.0) < 0.65 else 0.15
@@ -715,19 +907,22 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not _bg.visible:
+	if not _bg.visible or get_tree().paused:
 		return
 
 	# Handle Prologue skip / advance
 	if _prologue_active:
-		if event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_cancel") or event.is_action_pressed("photo"):
+		if event.is_action_pressed("ui_cancel"):
 			_finish_prologue()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed("ui_accept") or event.is_action_pressed("photo") or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+			_advance_prologue_step()
 			get_viewport().set_input_as_handled()
 		return
 
 	# Handle Sub-menu back buttons with Esc / ui_cancel
-	if state in [MenuState.DOSSIER, MenuState.RECORDS, MenuState.CONTROLS]:
-		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("ui_accept"):
+	if state in [MenuState.DOSSIER, MenuState.RECORDS, MenuState.CONTROLS, MenuState.CHAPTERS]:
+		if event.is_action_pressed("ui_cancel") or (state != MenuState.CHAPTERS and event.is_action_pressed("ui_accept")):
 			show_title()
 			get_viewport().set_input_as_handled()
 		return

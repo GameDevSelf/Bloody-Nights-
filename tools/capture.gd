@@ -26,15 +26,22 @@ func _ready() -> void:
 		"case":
 			Evidence.collect("capsule")
 			Evidence.collect("torn_log")
+			main.get_node("CaseFile").refresh()
 			main.get_node("CaseFile").visible = true
+		"inspect":
+			main.item_inspection.inspect_item("capsule")
 		"pause":
 			main.get_node("PauseMenu").open()
 		"end0", "end1", "end2":
 			main.show_ending(int(extra.substr(3)))
 		"threat":
-			# Put the player next to a threat and raise the camcorder.
+			# Put the player at clear chase range in front of the threat, aim the 3D view at it, and raise the camcorder.
 			var t = main.stage.threats[0]
-			player.global_position = t.global_position + Vector2(90, 0)
+			player.global_position = t.global_position + Vector2(-150, 0)
+			var ang: float = (t.global_position - player.global_position).angle()
+			if main.get("fp_view"):
+				main.fp_view.view_angle = ang
+				main.fp_view.target_view_angle = ang
 			CameraState.set_raised(true)
 		"corr0", "corr1", "corr2", "corr3":
 			main._start_corridor(2)
@@ -57,6 +64,11 @@ func _ready() -> void:
 			main.screens._advance_prologue_step()
 		"puzzle":
 			player.global_position = Vector2(560, 120)
+			if main.get("fp_view") and not main.stage.anomalies.is_empty():
+				var a0: Node2D = main.stage.anomalies[0]
+				var pang: float = (a0.global_position - player.global_position).angle()
+				main.fp_view.view_angle = pang
+				main.fp_view.target_view_angle = pang
 			CameraState.set_raised(true)
 	await get_tree().create_timer(0.6).timeout
 	get_viewport().get_texture().get_image().save_png(out)

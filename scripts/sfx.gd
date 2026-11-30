@@ -11,24 +11,26 @@ var _next := 0
 var _drone: AudioStreamPlayer
 var _heart: AudioStreamPlayer
 var _bgm: AudioStreamPlayer
+var _bgm_alt: AudioStreamPlayer
+var _bgm_tween: Tween
 var _sample_cache := {}
 
-const SAMPLE_PATHS := {
-	"ambient_wind": "res://assets/audio/horror_sfx_vol_1/ambient_wind.ogg",
-	"monster_growl": "res://assets/audio/horror_sfx_vol_1/monster_growl.ogg",
-	"creaking_door": "res://assets/audio/horror_sfx_vol_1/creaking_door.ogg",
-	"footstep_concrete": "res://assets/audio/horror_sfx_vol_1/concrete_footsteps.ogg",
-	"footstep_carpet": "res://assets/audio/horror_sfx_vol_1/carpet_footstep.ogg",
-	"footstep_metal": "res://assets/audio/horror_sfx_vol_1/metal_footsteps.ogg",
-	"footstep_wood": "res://assets/audio/horror_sfx_vol_2/wooden_footsteps.ogg",
-	"footstep_gravel": "res://assets/audio/horror_sfx_vol_2/gravel_footsteps.ogg",
-	"sp_lost": "res://assets/audio/horrorsp/sp-lost.ogg",
-	"sp_room": "res://assets/audio/horrorsp/sp-theroom.ogg",
-	"sp_conjuring": "res://assets/audio/horrorsp/sp-conjuring.ogg",
-	"sp_horroraction": "res://assets/audio/horrorsp/sp-horroraction.ogg",
-	"sp_typewriter": "res://assets/audio/horrorsp/sp-typewriter.ogg",
-	"sp_dontlookback": "res://assets/audio/horrorsp/sp-dontlookback.ogg"
-}
+const ConfigMgrRef = preload("res://scripts/config_mgr.gd")
+const SAMPLE_PATHS := SoundSynth.SAMPLE_PATHS
+
+
+func _bgm_offset_db() -> float:
+	var pct: float = float(ConfigMgrRef.get_val("sound", "bgm_volume", 80))
+	if pct <= 0.0:
+		return -60.0
+	return linear_to_db(maxf(pct / 100.0, 0.0001))
+
+
+func _se_offset_db() -> float:
+	var pct: float = float(ConfigMgrRef.get_val("sound", "se_volume", 90))
+	if pct <= 0.0:
+		return -60.0
+	return linear_to_db(maxf(pct / 100.0, 0.0001))
 
 
 func _ready() -> void:
@@ -42,6 +44,9 @@ func _ready() -> void:
 	_bgm = AudioStreamPlayer.new()
 	_bgm.volume_db = -16.0
 	add_child(_bgm)
+	_bgm_alt = AudioStreamPlayer.new()
+	_bgm_alt.volume_db = -80.0
+	add_child(_bgm_alt)
 
 	CameraState.sound.connect(_on_sound)
 	CameraState.photo_taken.connect(func(_h: bool) -> void: play("shutter", -4.0))
@@ -110,7 +115,7 @@ func play(id: String, db: float = 0.0, arg: float = 1.0) -> void:
 	var p: AudioStreamPlayer = _players[_next]
 	_next = (_next + 1) % POOL
 	p.stream = _cache[key]
-	p.volume_db = db
+	p.volume_db = db + _se_offset_db()
 	p.play()
 
 
@@ -122,60 +127,104 @@ func play_sample(sample_id: String, db: float = 0.0) -> void:
 		var p: AudioStreamPlayer = _players[_next]
 		_next = (_next + 1) % POOL
 		p.stream = stream
-		p.volume_db = db
+		p.volume_db = db + _se_offset_db()
 		p.play()
+
+
+func _crossfade_bgm(stream: AudioStream, target_db: float) -> void:
+	if stream == null or _bgm.stream == stream:
+		return
+	if _bgm_tween:
+		_bgm_tween.kill()
+	# Swap active player into _bgm_alt so we smoothly crossfade over 0.8s
+	var old_p := _bgm
+	_bgm = _bgm_alt
+	_bgm_alt = old_p
+	_bgm.stream = stream
+	_bgm.volume_db = -50.0
+	_bgm.play()
+	_bgm_tween = create_tween()
+	_bgm_tween.set_parallel(true)
+	_bgm_tween.tween_property(_bgm, "volume_db", target_db, 0.8)
+	_bgm_tween.tween_property(_bgm_alt, "volume_db", -55.0, 0.8)
+	_bgm_tween.chain().tween_callback(func() -> void: _bgm_alt.stop())
+
+
+func play_chime(step_idx: int) -> void:
+	if not CameraState.sound_on:
+		return
+	var freqs := [523.25, 659.25, 783.99, 1046.5]
+	var hz: float = freqs[clampi(step_idx, 0, freqs.size() - 1)]
+	var bytes := SoundSynth.blip(hz, 0.22)
+	var p: AudioStreamPlayer = _players[_next]
+	_next = (_next + 1) % POOL
+	p.stream = SoundSynth.stream(bytes)
+	p.volume_db = -6.0 + _se_offset_db()
+	p.play()
 
 
 func _on_sound(id: String) -> void:
 	match id:
 		"chase_on":
+			CameraState.caption.emit("[ENTITY SPOTTED YOU — HEARTBEAT RISING]")
 			if CameraState.sound_on:
+				_heart.volume_db = -8.0 + _se_offset_db()
 				_heart.play()
-				var chase_stem := _load_sample("sp_horroraction")
-				if chase_stem and not _bgm.playing:
-					_bgm.stream = chase_stem
-					_bgm.volume_db = -12.0
-					_bgm.play()
+				_crossfade_bgm(_load_sample("sp_horroraction"), -12.0 + _bgm_offset_db())
 		"chase_off":
 			_heart.stop()
-			if _bgm.playing:
-				var amb := _load_sample("sp_lost")
-				if amb:
-					_bgm.stream = amb
-					_bgm.volume_db = -16.0
-					_bgm.play()
+			if CameraState.sound_on:
+				_crossfade_bgm(_load_sample("sp_lost"), -16.0 + _bgm_offset_db())
 		"stinger":
+			CameraState.caption.emit("[DISTANT GROWL / STINGER]")
 			play("stinger", 0.0)
 			play_sample("monster_growl", -4.0)
 		"glass":
+			CameraState.caption.emit("[PORCELAIN SHATTERS]")
 			play("glass", -2.0)
 		"creak":
+			CameraState.caption.emit("[HEAVY CREAKING NEARBY]")
 			play("creak", -8.0)
 			play_sample("creaking_door", -6.0)
 		"door":
+			CameraState.caption.emit("[TIMBER DOOR OPENS]")
 			play("door", -4.0)
 			play_sample("creaking_door", -8.0)
+		"bell":
+			CameraState.caption.emit("[CLOCK TOWER BELL TOLLS — 10:13 PM]")
+			play("bell", -4.0)
 		"static":
 			play("static", -12.0)
 		_:
 			play(id, -6.0)
 
 
-func _on_noise(_origin: Vector2, radius: float) -> void:
+func _on_noise(origin: Vector2, radius: float) -> void:
 	if radius == NoiseRules.RADIUS_PHOTO:
 		return
 	var vol_db := lerpf(-24.0, -10.0, clampf(radius / NoiseRules.RADIUS_RUN, 0.0, 1.0))
+	var main := get_node_or_null("/root/Main")
+	var dir_tag := ""
+	if main and main.get("player") and origin != main.player.global_position:
+		var rel := wrapf((origin - main.player.global_position).angle() - float(main.player.get("view_angle")), -PI, PI)
+		dir_tag = " — LEFT" if rel < -0.35 else (" — RIGHT" if rel > 0.35 else " — AHEAD")
+		if radius >= NoiseRules.RADIUS_WALK:
+			CameraState.caption.emit("[FOOTSTEPS%s]" % dir_tag)
 	play("footstep", vol_db)
 	if radius >= NoiseRules.RADIUS_RUN:
 		play_sample("footstep_concrete", vol_db - 4.0)
 
 
-## Mute toggle used by the pause menu.
+## Mute and live volume sync used by the pause menu and ConfigMgr.
 func apply_mute() -> void:
+	var bgm_off := _bgm_offset_db()
+	_drone.volume_db = -22.0 + bgm_off
+	_bgm.volume_db = -16.0 + bgm_off
+	_heart.volume_db = -8.0 + _se_offset_db()
 	if CameraState.sound_on:
 		if not _drone.playing:
 			_drone.play()
-		if not _bgm.playing:
+		if not _bgm.playing and _bgm.stream != null:
 			_bgm.play()
 	else:
 		_drone.stop()

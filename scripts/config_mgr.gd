@@ -13,6 +13,11 @@ static var defaults := {
 		"toggle_mode": true,
 		"reduce_shake": false,
 		"difficulty": "NORMAL",
+		"captions": true,
+		"auto_inspect": true,
+		"hud_palette": "GREEN",
+		"fov": 72,
+		"head_bob": 100,
 	},
 	"sound": {
 		"master_volume": 100,
@@ -34,8 +39,37 @@ static var defaults := {
 		"mode": "Windowed",
 		"vsync": true,
 		"aspect": "Expand",
-	}
+	},
+	"keybinds": {}
 }
+
+
+static func difficulty_mult() -> Dictionary:
+	var diff: String = str(get_val("system", "difficulty", "NORMAL")).to_upper()
+	match diff:
+		"STORY":
+			return {"drain": 0.65, "sight": 0.82}
+		"NIGHTMARE":
+			return {"drain": 1.35, "sight": 1.22}
+		_:
+			return {"drain": 1.0, "sight": 1.0}
+
+
+static func rebind_key(action: String, keycode: int) -> void:
+	if not InputMap.has_action(action):
+		return
+	var kept: Array[InputEvent] = []
+	for ev in InputMap.action_get_events(action):
+		if not (ev is InputEventKey):
+			kept.append(ev)
+	InputMap.action_erase_events(action)
+	var kev := InputEventKey.new()
+	kev.physical_keycode = keycode as Key
+	kev.keycode = keycode as Key
+	InputMap.action_add_event(action, kev)
+	for ev in kept:
+		InputMap.action_add_event(action, ev)
+	set_val("keybinds", action, keycode)
 
 static var _data := {}
 
@@ -94,8 +128,30 @@ static func _apply_to_engine() -> void:
 			else:
 				AudioServer.set_bus_volume_db(0, -80.0)
 
+	if cs_tree and cs_tree.root and cs_tree.root.has_node("Sfx"):
+		var sfx = cs_tree.root.get_node("Sfx")
+		if sfx.get("_bgm") != null:
+			sfx.apply_mute()
+
 	# Engine performance optimizations
 	var fps_lim: int = get_val("graphics", "fps_limit", 60)
 	Engine.max_fps = fps_lim
 	var vsync: bool = get_val("display", "vsync", true)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
+
+	# Apply saved custom keybinds
+	if _data.has("keybinds") and _data["keybinds"] is Dictionary:
+		for act in _data["keybinds"]:
+			var kc: int = int(_data["keybinds"][act])
+			if kc > 0 and InputMap.has_action(act):
+				var kept: Array[InputEvent] = []
+				for ev in InputMap.action_get_events(act):
+					if not (ev is InputEventKey):
+						kept.append(ev)
+				InputMap.action_erase_events(act)
+				var kev := InputEventKey.new()
+				kev.physical_keycode = kc as Key
+				kev.keycode = kc as Key
+				InputMap.action_add_event(act, kev)
+				for ev in kept:
+					InputMap.action_add_event(act, ev)

@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://b4do477wxm7vy"
+path="res://.godot/imported/Gravel Footsteps (6).mp3-c103a5dbd24a6c223d2df5a598c13fa0.mp3str"
+
+[deps]
+
+source_file="res://assets/audio/horror_sfx_vol_2/Gravel Footsteps/Gravel Footsteps (6).mp3"
+dest_files=["res://.godot/imported/Gravel Footsteps (6).mp3-c103a5dbd24a6c223d2df5a598c13fa0.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -88,12 +88,28 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _can_open() -> bool:
 	var main := get_parent()
-	return main != null and main.get("mode") == main.Mode.PLAYING
+	if main == null:
+		return false
+	var m = main.get("mode")
+	if m != main.Mode.PLAYING and m != main.Mode.CORRIDOR:
+		return false
+	if main.get("dialogue") and main.dialogue.open:
+		return false
+	var cf := main.get_node_or_null("CaseFile")
+	if cf and cf.visible:
+		return false
+	for sub in ["settings_menu", "save_screen", "item_inspection"]:
+		var node = main.get(sub)
+		if node and node.visible:
+			return false
+	return true
 
 
 func open() -> void:
 	visible = true
 	get_tree().paused = true
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_refresh()
 	_resume.grab_focus()
 
@@ -101,20 +117,26 @@ func open() -> void:
 func close() -> void:
 	visible = false
 	get_tree().paused = false
+	var main := get_parent()
+	if main and main.get("fp_view") and main.get("mode") == main.Mode.PLAYING:
+		main.fp_view.capture_mouse()
 
 
 func _toggle_mode() -> void:
 	CameraState.toggle_mode = not CameraState.toggle_mode
+	ConfigMgr.set_val("system", "toggle_mode", CameraState.toggle_mode)
 	_refresh()
 
 
 func _toggle_shake() -> void:
 	CameraState.reduce_shake = not CameraState.reduce_shake
+	ConfigMgr.set_val("system", "reduce_shake", CameraState.reduce_shake)
 	_refresh()
 
 
 func _toggle_sound() -> void:
 	CameraState.sound_on = not CameraState.sound_on
+	ConfigMgr.set_val("sound", "mute", not CameraState.sound_on)
 	Sfx.apply_mute()
 	_refresh()
 

@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bb736u7ghr1er"
+path="res://.godot/imported/Wooden Foosteps (7).mp3-7ddbaef1762864e8e3407ed26c68ce0e.mp3str"
+
+[deps]
+
+source_file="res://assets/audio/horror_sfx_vol_2/Wooden Foosteps/Wooden Foosteps (7).mp3"
+dest_files=["res://.godot/imported/Wooden Foosteps (7).mp3-7ddbaef1762864e8e3407ed26c68ce0e.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

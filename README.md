@@ -1,135 +1,152 @@
-# Bloody Nights
+<p align="center">
+  <img src="assets/art/key_art/game_cover.png" alt="Bloody Nights Cover Art" width="640" />
+</p>
 
-A 2D horror game made to look 3D. You are an anonymous freelance photographer hired to document a historic government building one evening. At **10:13 PM** the building starts replaying an event from its past, and you get pulled into the loop. Your camera is how you survive and how you uncover the truth.
+# Bloody Nights (`v2.0.0`)
 
-**Influences:** TOEM (photo-collecting loop), Persona 3 (hidden hour, colour blocking, UI), Silent Hill (fog, decay, otherworld), Outlast (night-vision camcorder, hiding, no combat).
+A first-person Malaysian colonial survival-horror game set inside **Menara Sultan Abdul Samad** during the **25th Hour (`10:13 PM`)**. Built in **Godot 4.7.2 (`GL Compatibility`)** with a native `Node3D` + Blender PBR `.glb` architectural pipeline.
 
-## Status
-Build phase started. Engine: **Godot 4.7** (GL Compatibility renderer). The project is a prototype with placeholder art: a lit courtyard, one pitch-black room, the camcorder and the evidence counter. Items marked **[Proposed]** below are drafts, not decisions.
+You play an unnamed freelance photographer hired to document the building before archival closure. At **10:13 PM**, the clock tower jams, white plaster peels away into century-old blood-red brick, and the erased victims of the 1974 foundation pour begin replaying their final moments. You have no weapons and no health bar—only a handheld night-vision camcorder, hiding lockers, and the photographs you take.
 
-## Core loop
-Explore, **photograph**, collect **evidence** into the case file, unlock the next area.
-- Fixed-angle or top-down 3/4 view, with light puzzles only.
-- No combat and no way to stop a threat. You hide or run.
+**Core Aesthetic Pillars:**
+- **Outlast** — night-vision IR camcorder optics, battery management, locker stealth, zero combat.
+- **Silent Hill** — colonial decay, Otherworld plaster-to-brick transition, volumetric fog, acoustic dread.
+- **Persona 3 Reload** — skewed midnight-cobalt kinetic menus, Dark Hour `10:13` calendar HUD, portrait dialogue.
+- **TOEM** — Polaroid snapshot cards, live Photo Contact Sheet, and Corkboard evidence reconstruction.
 
-## Camera: two views
-| | Normal view | Camcorder view |
-|---|---|---|
-| Look | Persona 3 + Silent Hill: flat colour blocks, fog, rust, blood-red accent | Green night-vision, grain, dark vignette, bloom |
-| HUD | Persona-style menus | Red REC dot with timecode, battery bar, HD, AUTO, F2.4, focus box |
-| Used for | Exploring, reading, puzzles | Seeing anomalies and threats, taking evidence photos |
+---
 
-- **Raise** the camera by hold or toggle, the player's choice.
-- **Lowered:** walk and run. **Raised:** walk only.
-- **Battery** is the only cost. Spare batteries are found as pickups.
-- **Photo flash [Proposed]:** lights a dark shot, costs extra battery and draws nearby threats. It stuns nothing.
-- **No flashlight.**
-- **Dark areas:** some are pitch black (nothing visible without the camcorder), some are faintly dark (rough shapes visible). Every dark section has a battery pickup within reach.
-- Anomalies, threats and evidence exist only in camcorder view.
+## Live v2.0.0 Showcase
 
-## Story
-The official record and the photographs disagree. Two people were erased from the record, and the building replays the moment until someone documents it.
-
-| Who | The record says | The photos show |
-|---|---|---|
-| Foundation worker | A time capsule was sealed under the cornerstone | A man was sealed in with it |
-| Night worker | No entry for that night | A man was caught in the clock tower at 10:13 |
-| You | A freelancer on a job | The next witness |
-
-- The player and both victims are **unnamed**. The victims are recorded only by made-up dates.
-- **Visual rule:** red brick under white plaster. The clean surface is the official record, and the red underneath is what it covers.
-- **Case file:** two columns, "Official record" and "What the photos show".
-- The setting draws on local urban legends, which are unverified. The building and the official character are to be fictionalized. No real person appears in the game.
-
-## Stages
-| Stage | Setting | What happens |
-|---|---|---|
-| 1. Courtyard | Evening, normal | Tutorial. The caretaker briefs you and avoids the clock tower. The caretaker's office is a safe room. |
-| 2. Corridors and cafe | Light fading, floor fog | Footsteps in an empty veranda, a cold spot, a door that closes itself. The Official paces the far end. |
-| 3. Exhibition halls | Cooler, grainier, rust | An old photo shows a figure who isn't there. **Core puzzle:** match the photo's angle in the real room to reveal them. |
-| 4. Clock tower | Dark Hour sky, first red | Records point to 10:13 PM. The clock stops. A log entry is torn out. |
-| 5. The building changes | Full otherworld | Rooms empty, doors locked, layouts wrong, the exit sealed. Plaster peels to red brick. Below: holding cells and a tunnel, the hardest stealth section. |
-| 6. Finale | Foundation level | Find the sealed place, recreate the original construction photo, return to the clock tower with threats chasing you. |
-
-## Threats and horror systems
-No combat, no health bar, little background music. Sound is the main warning.
-
-| Threat [Proposed roster] | Behaviour | Where |
-|---|---|---|
-| Foundation Worker | Slow, relentless, follows noise, camcorder-only. The main chaser. | Stages 3 to 6 |
-| The Official | Paces fixed routes, does not chase. Touching him sends you to a checkpoint. Predictable on purpose. | Stage 2 onward |
-| Tunnel Voices | Not a body. Voices that call the others toward you when you make noise. | Stage 5 |
-| Night Worker | Fast, but only hunts inside the clock tower. | Stage 4 and the finale |
-
-Ten systems, built in three phases:
-1. **MVP:** hiding spots, noise, look-to-survive (a raised camera near a threat raises its attention), chases, sound warnings.
-2. **Story and feedback:** found-footage notes, camera glitches, cold spots.
-3. **Polish:** fake-outs (some anomalies are harmless), door rules, more chases.
-
-Shared systems keep this cheap: one noise-event system, one four-state AI (patrol, investigate noise, search hiding spots, chase) and one proximity value.
-
-## Evidence and endings
-**Nine key items** [Proposed], three per area:
-- **Foundation:** crew photo, the capsule, the recreated original photo.
-- **Clock tower:** torn log entry, stopped mechanism, the night worker's belongings.
-- **Tunnel and cells:** verdict recording, holding cell register, the Official's signature.
-
-The case file shows nine slots from the start, greyed out until found, with a "7 of 9" count and a vague hint for each missing item. Getting caught before the finale only sends you to a checkpoint.
-
-| | All 9 items | Missing any |
-|---|---|---|
-| **Reach the clock tower alive** | Break the Cycle | The Official Record |
-| **Caught in the finale** | Sealed | Sealed |
-
-1. **Break the Cycle (true):** the clock reaches 10:13 and the building returns to normal. Both victims are in the archive with a date and a blank name line. The figures are gone from the old photos, and you stand in one as the photographer.
-2. **Sealed (bad):** the building keeps you. You are walled into the foundation while the camcorder records, until the timecode hits 10:13 and cuts out. A new photographer arrives at dusk. You can **retry from stage 6**: evidence is kept, battery and threat state reset.
-3. **The Official Record:** you take the clean exit and get paid. In the credits, the figures appear one by one in your published photos.
-
-## Art and audio
-- **Palette:** near-black and desaturated teal, with **blood red as the single accent** (Persona 3 high-contrast meets Silent Hill grime and Outlast night vision).
-- **2.5D Pseudo-3D Billboard Engine:** y-sorted directional billboard sprites (`Sprite2D`), procedural in-engine cel-shaded textures (`scripts/assets.gd`), ray-projected first-person Japanese corridors (`scripts/corridor.gd`), drop shadows, and 3D beveled peeling walls.
-- **Camcorder & Photo Loop:** Outlast night-vision canvas shader, battery degradation, timecode, polaroid photo card animations, and TOEM album task counters.
-- **Audio:** procedural 16-bit PCM audio synthesis (`scripts/sound_synth.gd`), radio static, industrial drone, heartbeat, footsteps, camera shutter, and shattering ceramics.
-
-## MVP scope
-1. Stages 1 to 3 and one version of stage 5.
-2. Camcorder mode with the shader, HUD and battery.
-3. The evidence case file and gating.
-4. One threat (the Official) and one puzzle type (photo matching).
-5. One pitch-black room, hiding, noise and one chase.
-6. Stage 4, the foundation level and the three endings come after the vertical slice works.
-
-## Running the prototype
-Requires Godot 4.7.
-
-```
-godot --path .                                          # run the game
-godot --headless --path . --script res://tests/run_tests.gd   # run the tests
-```
-
-| Key | Action |
+| Title Dashboard & 25th Hour Dossier | Stage 1 — Courtyard (Native 3D + Wet Marble) |
 |---|---|
-| WASD or arrows | Move |
-| Shift | Run (only while the camcorder is lowered) |
-| Q or right mouse | Raise or lower the camcorder (toggle) |
-| E | Hide in a nearby locker, press again to come out |
-| Space / left mouse | Take a photo (camcorder raised) |
-| Tab | Open or close the case file |
-| T | Collect the next test evidence item |
+| ![Title Dashboard](screenshots/title_dashboard.png) | ![Stage 1 Courtyard 3D](screenshots/stage1_normal.png) |
 
-Code layout: `scripts/` (autoloads `camera_state.gd` and `evidence.gd`, plus player and overlay), `shaders/` (night vision and dark zone), `scenes/main.tscn` (test scene), `tests/` (headless checks).
+| Stage 1 — Camcorder Night-Vision & IR Cone | Stage 2 — The Official & 3D Locker |
+|---|---|
+| ![Stage 1 Night Vision](screenshots/stage1_raised.png) | ![Stage 2 Threat](screenshots/stage2_threat.png) |
 
-## Design docs
-Full detail is in [`ideas/`](ideas/):
-- [references-and-tropes.md](ideas/references-and-tropes.md): TV Tropes & Game UI Database mapping (TOEM, Persona 3, Silent Hill, Outlast)
-- [gameplay-direction.md](ideas/gameplay-direction.md): the photo loop
-- [story-and-gameplay.md](ideas/story-and-gameplay.md): premise, folklore, stages
-- [story-and-endings.md](ideas/story-and-endings.md): story spine, evidence, the three endings
-- [camera-pov.md](ideas/camera-pov.md): camcorder mode, controls, dark areas, implementation notes
-- [horror-systems.md](ideas/horror-systems.md): threats, ten systems, phases, safe room
-- [art-direction.md](ideas/art-direction.md) and [art-references.md](ideas/art-references.md): visual style
+| Case File — Corkboard Links & Photo Album | 3D Rotating Evidence Inspection (`[F]` Flip) |
+|---|---|
+| ![Case File Corkboard](screenshots/case_file_corkboard.png) | ![3D Item Inspection](screenshots/item_inspection_3d.png) |
+
+| Stage 4 — Clock Tower & 3D Pickups | Inter-Stage Corridor Scare Sequence |
+|---|---|
+| ![Stage 4 Clock Tower](screenshots/stage4_clock_3d.png) | ![Corridor Scare](screenshots/corridor_scare.png) |
+
+---
+
+## Status & Verification
+
+- **Release:** `v2.0.0` (Full 6-stage campaign, 3 inter-stage corridors, 3 cinematic endings, native Godot 4 `Node3D` renderer, 12 Blender PBR `.glb` models, 42 authored art plates, 4 bundled `.ttf` fonts).
+- **Automated Verification:**
+  - `tests/run_tests.gd`: **225 checks, 0 failed** (rules, reachability, audio synthesis/samples, 12 `.glb` meshes, 5 Sobel normal maps, cropped evidence plates, animated threat strips, difficulty scaling, autosave round-trip).
+  - `tests/photo_integration.tscn`: **all passed** (full title -> gameplay -> hiding -> Stage 3 photo puzzle -> corridor -> finale retry -> 3 endings -> pause/settings).
+
+---
+
+## Core Survival Loop
+
+1. **Explore & Orient:** Navigate six interconnected wings using the fog-of-war tactical minimap, exit bearing compass, and `Z / C` corner peek lean.
+2. **Look-to-Survive:** Threats, notes, and key evidence only manifest through the camcorder (`Q / RMB`). Raising it illuminates pitch-black zones via a real `SpotLight3D` IR cone, but drains battery and increases threat sight range (`1.4×`).
+3. **Document & Reconstruct:** Snap anomalies (`Space / LMB`) to capture real viewport Polaroid thumbnails into your Contact Sheet, inspect 3D evidence artifacts (`[F]` to read reverse-side redacted stamps), and link all **9 key evidence items** on the Case File Corkboard (`Tab`).
+4. **Hide or Run:** Lower the camcorder to sprint (`Shift`, louder footsteps) or slip into 3D steel lockers (`E`) to peer through rusted louver slats while holding your breath (`Shift`).
+
+---
+
+## Stages, Threats & Endings
+
+### Six Playable Wings
+| Stage | Wing | Signature Systems & 3D Landmarks |
+|---|---|---|
+| **1** | **Courtyard** | Monsoon rain particles, wet reflective marble floor, Moorish horseshoe arches, onboarding beats, harmless ghost fake-out. |
+| **2** | **Corridors & Cafe** | Colonial bistro clutter, flickering lamps, cold spots (`°C` sensor drop + lens frost), first encounter with **The Official**. |
+| **3** | **Exhibition Halls** | Tatami/shoji archival walls, 3D museum vitrines, **`III -> I -> II`** photographic order puzzle unlocking the Sealed Time Capsule. |
+| **4** | **Clock Tower** | Rusted grating walls, rotating 3D bronze escapement gears jammed at `10:13 PM`, **Night Worker** with dynamic lantern light. |
+| **5** | **Holding Cells & Tunnel** | Flooded corroded concrete tunnel, 3D iron cell bars, **Tunnel Voices** (acoustic detection) + **The Official**. |
+| **6** | **Sealed Foundation (Finale)** | Concrete formwork & rebar cornerstone, alignment stencil to recreate the 1974 **Original Photograph** (requires all 8 prior items), escape to the clock. |
+
+*Inter-stage first-person horror corridors run after Stages 2, 4, and 5 (photographing the Corridor Phantom refills `+20%` battery).*
+
+### Three Endings
+| Outcome | All 9 Evidence Items | Missing Any Evidence |
+|---|---|---|
+| **Reach the Clock Alive** | **Ending 1: Break the Cycle (True)** | **Ending 3: The Official Record** |
+| **Caught in Finale (Stage 6)** | **Ending 2: Sealed** *(retry from Stage 6 keeping evidence)* | **Ending 2: Sealed** |
+
+---
+
+## Controls & Accessibility
+
+| Input | Action |
+|---|---|
+| `WASD` / `Arrow Keys` | Move (Corridors: `W` walk forward, `A / D` sidestep) |
+| `Mouse` or `J / L` | Look / Turn 3D camera (gamepad right stick supported) |
+| `Shift` | Sprint (camcorder lowered) / Hold breath (inside locker) |
+| `Q` or `Right-Click` | Raise / lower camcorder (Toggle or Hold mode in Config) |
+| `Space` or `Left-Click` | Take photograph (while camcorder raised) |
+| `Scroll Wheel` or `+ / -` | Camcorder optical zoom (`1.0x – 3.2x`, `W ---- T`) |
+| `Z / C` | Lean left / right to peek around corridor corners |
+| `E` | Enter / leave hiding locker (animated 3D hinged door + louver view) |
+| `Tab` | Toggle Case File (`[1]` Evidence Corkboard, `[2]` Photo Contact Sheet) |
+| `F` | Flip evidence artifact to inspect reverse-side notes (during inspection) |
+| `Esc` | Pause menu / close overlays / skip dialogue |
+| `F2 / F3 / F4` *(debug)* | Skip stage / Grant all 9 evidence / Toggle screen shake |
+
+**Built-in Settings (`System Config`):**
+- **5 Tabs:** `GAME SYSTEM`, `SOUND` (Master/BGM/SE live sliders), `GRAPHICS` (3D Render Scale, VHS Grain, 30/60/120 FPS), `DISPLAY` (Windowed/Borderless/Fullscreen, VSync), and `CONTROLS` (live keybind remapping).
+- **Accessibility & Modes:** `STORY / NORMAL / NIGHTMARE` difficulty scaling, 3 night-vision/HUD palettes (`Phosphor Green`, `MIL-SPEC White`, `High-Contrast Amber`), adjustable `FOV (60°–90°)` and `Head Bob (0%–150%)`, closed captions for audio cues, auto-inspect toggle, and auto-pause on window focus loss.
+
+---
+
+## Running, Testing & Rebuilding Assets
+
+Requires **Godot 4.7+** (and optional **Blender 5.2+** to regenerate `.glb` models).
+
+```bash
+# Play the game live
+godot --path .
+
+# Run headless unit & asset validation suite (225 checks)
+godot --headless --path . --script res://tests/run_tests.gd
+
+# Run full scene integration test suite
+godot --headless --path . res://tests/photo_integration.tscn
+
+# Capture a live OpenGL frame (stage 0=title, 1-6=stages; raised 0|1; optional: threat|inspect|case|prologue|corr0-3|pause|end0-2)
+godot --audio-driver Dummy --path . res://tools/capture.tscn -- 1 0 /tmp/shot.png
+
+# Rebuild all 12 Blender PBR .glb models & Sobel normal/crop/sprite derivatives
+blender --background --python tools/build_3d_assets.py
+godot --headless --path . --script res://tools/build_art_derivatives.gd
+godot --headless --import --path .
+```
+
+---
+
+## Architecture & Project Layout
+
+- `scripts/world_3d_view.gd` — Native Godot 4 `Node3D` stage builder (`40 px = 1.0 m`, triplanar normal maps, `MultiMeshInstance3D` beams, `OccluderInstance3D` culling, `SpotLight3D` IR cone, particles, `.glb` props, animated 4-frame `Sprite3D` entities).
+- `scripts/first_person_view.gd` — `SubViewport` host, optical zoom, `Z/C` lean, locker peephole overlay, fog-of-war minimap, onboarding & finale stencils.
+- `scripts/stage_data.gd` & `scripts/stage.gd` — Pure 2D authoritative stage geometry, collision, cold zones, pickups, puzzle state, and threat AI simulation.
+- `scripts/ui_theme.gd`, `scripts/viewfinder.gd`, `scripts/camcorder_overlay.gd`, `scripts/case_file.gd`, `scripts/item_inspection.gd`, `scripts/screens.gd`, `scripts/settings_menu.gd`, `scripts/save_screen.gd` — Complete UI/UX suite.
+- `shaders/vhs_outlast.gdshader` — Outlast/VHS post-processing (barrel curvature, IR hotspot, chromatic aberration, VHS head-switching jitter, tape dropouts, 3 HUD palettes, shutter freeze, heartbeat rim).
+- `assets/models/` — 12 modular Blender PBR `.glb` 3D assets.
+- `assets/art/` — 42 authored plates, 5 Sobel normal maps, 24 cropped front/back evidence plates, 5 4-frame animated threat strips, and [ASSET_CATALOG.md](assets/art/ASSET_CATALOG.md).
+- `assets/fonts/` — Bundled Noto Sans, Adwaita Mono, and Noto Serif `.ttf` font roles.
+
+---
+
+## Design Docs & Roadmap
+
+Full design documentation lives in [`ideas/`](ideas/):
+- [100-improvements-v2.md](ideas/100-improvements-v2.md): Complete 100-item UI, UX, Art Style, and 3D Asset architecture spec implemented in `v2.0.0`
+- [references-and-tropes.md](ideas/references-and-tropes.md): TOEM, Persona 3, Silent Hill, and Outlast pillar mapping
+- [gameplay-direction.md](ideas/gameplay-direction.md): Photo-collecting & survival loop
+- [story-and-gameplay.md](ideas/story-and-gameplay.md) & [story-and-endings.md](ideas/story-and-endings.md): Menara lore, 9 evidence items, and 3 endings
+- [camera-pov.md](ideas/camera-pov.md) & [horror-systems.md](ideas/horror-systems.md): Camcorder rules, threat AI, noise & cold spots
+- [art-direction.md](ideas/art-direction.md) & [art-references.md](ideas/art-references.md): Visual language & palette rules
 
 ## Workflow
-- Never push straight to `main`. Work on a branch and open a pull request.
-- Design output goes in `ideas/` as markdown.
-- Tasks are tracked as GitHub issues: #1 threat design, #2 engine and technical plan, #3 MVP approval.
+- Never push straight to `main`. Work on a feature branch, verify both headless test suites (`run_tests.gd` and `photo_integration.tscn`), and open a pull request.
+- Release history is tracked in [CHANGELOG.md](CHANGELOG.md).

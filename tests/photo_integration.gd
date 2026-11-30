@@ -258,8 +258,19 @@ func _ready() -> void:
 	pm.close()
 	_check("close resumes the game", not pm.visible and not get_tree().paused)
 	pm.open()
+	main.settings_menu.open_menu()
+	main.settings_menu._on_back_pressed()
+	_check("closing settings from pause keeps game paused", pm.visible and get_tree().paused)
 	pm._quit_to_title()
 	_check("quit to title closes menu and returns to title", main.mode == main.Mode.TITLE and not get_tree().paused and not pm.visible)
+	main.load_stage(2)
+	await _frames(2)
+	_check("stage 2 start is lit via stage.dark_level_at", main.stage.dark_level_at(StageData.get_stage(2).start) == 0)
+	var s2_pitch_pos := Vector2.ZERO
+	for zn in StageData.get_stage(2).zones:
+		if zn.level == 2:
+			s2_pitch_pos = (zn.rect as Rect2).get_center()
+	_check("stage 2 pitch zone reports level 2 via stage.dark_level_at", main.stage.dark_level_at(s2_pitch_pos) == 2)
 	main.load_stage(1)
 	await _frames(2)
 
